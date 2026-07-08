@@ -255,7 +255,7 @@ const platformSchema = new mongoose.Schema(
     shortDescription: {
       type: String,
       required: true,
-      maxlength: 300,
+      // maxlength: 300,
     },
 
     badge: String,

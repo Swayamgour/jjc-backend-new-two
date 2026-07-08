@@ -306,7 +306,7 @@ serviceSchema.index({ isPublished: 1 });
 //   }
 // });
 
-serviceSchema.pre("save", function (next) {
+serviceSchema.pre("save", function () {
   if (!this.slug) {
     this.slug = slugify(this.title, {
       lower: true,
@@ -319,7 +319,7 @@ serviceSchema.pre("save", function (next) {
     });
   }
 
-  next();
+  // next();
 });
 
 module.exports = mongoose.model("Service", serviceSchema);

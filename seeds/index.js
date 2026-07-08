@@ -1,6 +1,5 @@
 const mongoose = require("mongoose");
 const dotenv = require("dotenv");
-const slugify = require("slugify");
 
 const Platform = require("../models/Platform");
 const Category = require("../models/Category");
@@ -8,313 +7,408 @@ const Category = require("../models/Category");
 dotenv.config();
 
 const data = {
-  title: "Dynamics 365 Finance",
+  title: "Microsoft Azure Virtual Desktop",
   badge:
-    "EMPOWER YOUR FINANCIAL OPERATIONS WITH MICROSOFT DYNAMICS 365 FINANCE.",
+    "SECURE DESKTOPS. WORK FROM ANYWHERE. TRANSFORM YOUR WORKFORCE WITH CLOUD VDI.",
   shortDescription:
-    "In today's fast-changing business environment, organizations need more than traditional accounting tools to manage financial complexity. Businesses require real-time financial visibility, automation, compliance readiness, and intelligent forecasting to stay competitive. This is where Microsoft Dynamics 365 Finance becomes a powerful solution.",
-  breadcrumb: ["Home", "Platforms", "Dynamics 365 Finance"],
+    "In today's hybrid and remote work environment, organizations need a secure, scalable, and cost-effective way to deliver virtual desktops and applications to employees, contractors, and partners—regardless of their location or device. Microsoft Azure Virtual Desktop (AVD) is a comprehensive desktop and application virtualization service that runs in Azure, enabling organizations to deliver a full Windows desktop experience with multi-session capabilities, enterprise-grade security, and seamless integration with Microsoft 365. Whether you are enabling remote work, modernizing legacy VDI infrastructure, or supporting business continuity, our Azure Virtual Desktop Consulting Services provide the strategic guidance and technical expertise needed for successful VDI transformation.",
+  breadcrumb: ["Home", "Platforms", "Microsoft Azure Virtual Desktop"],
   hero: {
-    heading: "Dynamics 365 Finance",
-    highlightedHeading: "Empower Your Financial Operations",
+    heading: "Microsoft Azure Virtual Desktop",
+    highlightedHeading: "Secure Desktops. Work from Anywhere.",
     description:
-      "Microsoft Dynamics 365 Finance helps organizations streamline financial operations, automate accounting processes, and gain complete control over global financial management.",
+      "Microsoft Azure Virtual Desktop provides secure, scalable virtual desktops and applications to empower employees to work from anywhere, on any device.",
     subDescription:
-      "JJC Systems implements Microsoft Dynamics 365 Finance solutions end-to-end — from strategy and configuration to training and ongoing support.",
+      "JJC Systems provides end-to-end Azure Virtual Desktop consulting services — from assessment and architecture design to deployment, optimization, and ongoing support.",
     badges: [
       "Microsoft Solutions Partner",
-      "Finance Transformation Experts",
+      "VDI & Modern Work Experts",
       "End-to-End Support",
     ],
   },
   overview: {
-    tag: "WHAT IS DYNAMICS 365 FINANCE?",
-    title: "Dynamics 365 Finance Service",
-    brandLabel: "Dynamics 365 Finance",
+    tag: "WHAT IS MICROSOFT AZURE VIRTUAL DESKTOP?",
+    title: "Azure Virtual Desktop Consulting Services",
+    brandLabel: "Microsoft Azure Virtual Desktop",
     paragraphs: [
-      "Our Dynamics 365 Finance Service helps organizations streamline financial operations, automate accounting processes, and gain complete control over global financial management. As a trusted Microsoft Dynamics 365 consultant, we deliver end-to-end solutions including implementation, migration, integration, reporting, and ongoing support.",
-      "Whether you are upgrading from legacy ERP systems or implementing a cloud-based financial platform for the first time, our Dynamics 365 consulting services ensure a smooth and successful transformation. From strategy to implementation, JJC Systems helps you unlock the full potential of Dynamics 365 Finance.",
+      "Microsoft Azure Virtual Desktop (AVD) is a comprehensive desktop and application virtualization service that runs in Azure. It enables organizations to deliver a full Windows desktop experience with multi-session capabilities, enterprise-grade security, and seamless integration with Microsoft 365 . Unlike traditional VDI solutions that require complex on-premises infrastructure, AVD is a cloud-native service that eliminates the need for expensive hardware, reduces management overhead, and provides flexible scalability based on business needs .",
+      "Whether you are enabling remote work, modernizing legacy VDI infrastructure, supporting business continuity, or providing secure access for contractors and partners, our Azure Virtual Desktop Consulting Services provide the strategic guidance and technical expertise needed for successful VDI transformation. From strategy to implementation, JJC Systems helps you unlock the full potential of Microsoft Azure Virtual Desktop.",
     ],
     checklist: [
-      "Dynamics 365 Finance implementation",
-      "Financial system configuration",
-      "ERP modernization consulting",
-      "Migration from legacy systems",
-      "Integration with Microsoft ecosystem",
-      "Financial reporting & analytics",
-      "General Ledger (GL) management",
-      "Accounts Payable (AP)",
-      "Accounts Receivable (AR)",
-      "Fixed asset management",
-      "Cash flow management",
-      "Budgeting and forecasting",
-      "Bank reconciliation",
-      "Multi-currency operations",
-      "Tax management",
-      "Financial consolidation",
-      "Ongoing support & optimization",
+      "Azure Virtual Desktop readiness assessment",
+      "AVD architecture and design",
+      "AVD deployment and configuration",
+      "Windows 11/10 multi-session setup",
+      "Microsoft 365 Apps for Enterprise deployment",
+      "FSLogix profile management configuration",
+      "Application delivery and management",
+      "Azure Active Directory (Entra ID) integration",
+      "Identity and access management",
+      "Conditional Access policies setup",
+      "Network and connectivity design (VPN, ExpressRoute)",
+      "Security and compliance implementation",
+      "Performance monitoring and optimization",
+      "Cost management and optimization",
+      "User training and adoption",
+      "Ongoing support and optimization",
     ],
   },
   capabilities: {
-    tag: "WHY CHOOSE OUR DYNAMICS 365 FINANCE SERVICE?",
-    title: "Tailored Financial Solutions Aligned with Your Business",
+    tag: "WHY CHOOSE OUR AZURE VIRTUAL DESKTOP CONSULTING SERVICES?",
+    title: "Deliver Secure Virtual Desktops with Enterprise-Grade VDI",
     subtitle:
-      "Financial management is the backbone of every organization. Poor financial systems lead to delayed reporting, errors in accounting, compliance risks, and inefficient decision-making. Our consultants design tailored financial solutions that align with your business structure and growth goals. We focus on delivering scalable, secure, and intelligent finance solutions built on Microsoft cloud technology.",
-    items: [
-      {
-        icon: "Settings",
-        title: "Financial System Configuration",
-        description:
-          "Configure Dynamics 365 Finance to match your business structure and requirements.",
-      },
-      {
-        icon: "Server",
-        title: "ERP Modernization Consulting",
-        description:
-          "Modernize your financial operations with cloud-based ERP solutions.",
-      },
-      {
-        icon: "Database",
-        title: "Migration from Legacy Systems",
-        description: "Securely migrate financial data from legacy ERP systems.",
-      },
-      {
-        icon: "Plug",
-        title: "Integration with Microsoft Ecosystem",
-        description: "Seamlessly integrate with Power BI, Excel, Teams, and Azure.",
-      },
-    ],
-  },
-  implementation: {
-    tag: "DYNAMICS 365 FINANCE IMPLEMENTATION SERVICES",
-    title: "Proper Planning and Structured Execution for Success",
-    subtitle:
-      "A successful ERP finance system starts with proper planning and structured execution. Our implementation approach ensures minimal disruption and maximum efficiency. Our implementation methodology follows Microsoft best practices to ensure accuracy, scalability, and long-term stability.",
-    items: [
-      {
-        icon: "ClipboardList",
-        title: "Business Requirement Analysis",
-        description: "Understand your financial processes and business requirements.",
-      },
-      {
-        icon: "Settings",
-        title: "System Architecture Design",
-        description: "Design a scalable system architecture for financial operations.",
-      },
-      {
-        icon: "Database",
-        title: "General Ledger Configuration",
-        description: "Configure general ledger and chart of accounts for your business.",
-      },
-      {
-        icon: "Shield",
-        title: "Compliance Setup",
-        description: "Set up tax configuration and compliance for global operations.",
-      },
-    ],
-  },
-  financialManagement: {
-    tag: "FINANCIAL MANAGEMENT & ACCOUNTING SOLUTIONS",
-    title: "Powerful Tools to Manage Global Financial Operations",
-    subtitle:
-      "Microsoft Dynamics 365 Finance provides powerful tools to manage global financial operations. Our consulting services help organizations configure and optimize these features for maximum value. With structured financial processes, businesses gain better control and improved decision-making capabilities.",
-    items: [
-      {
-        icon: "Database",
-        title: "General Ledger Management",
-        description: "Manage general ledger with structured accounting processes.",
-      },
-      {
-        icon: "CreditCard",
-        title: "Accounts Payable & Receivable",
-        description: "Streamline AP and AR processes for efficient financial management.",
-      },
-      {
-        icon: "Building",
-        title: "Fixed Asset Management",
-        description: "Track and manage fixed assets with automated depreciation.",
-      },
-      {
-        icon: "TrendingUp",
-        title: "Budgeting & Forecasting",
-        description: "Plan budgets and forecast financial performance with confidence.",
-      },
-    ],
-  },
-  migration: {
-    tag: "MIGRATION SERVICES FOR DYNAMICS 365 FINANCE",
-    title: "Secure and Seamless Migration from Legacy Systems",
-    subtitle:
-      "Migrating from legacy ERP systems can be complex and risky without proper planning. Our experts ensure secure and seamless migration to Dynamics 365 Finance. We ensure data integrity and business continuity throughout the migration process.",
-    items: [
-      {
-        icon: "Server",
-        title: "Legacy ERP Migration",
-        description: "Migrate from Microsoft Dynamics AX, SAP, Oracle, and QuickBooks.",
-      },
-      {
-        icon: "Database",
-        title: "Data Extraction & Cleansing",
-        description: "Extract and cleanse financial data from legacy systems.",
-      },
-      {
-        icon: "Shield",
-        title: "Validation & Reconciliation",
-        description: "Validate and reconcile data for accuracy and integrity.",
-      },
-      {
-        icon: "CheckCircle",
-        title: "Post-Migration Support",
-        description: "Provide post-migration support for smooth business continuity.",
-      },
-    ],
-  },
-  integration: {
-    tag: "INTEGRATION WITH MICROSOFT ECOSYSTEM",
-    title: "Unified Business Ecosystem for Real-Time Data Flow",
-    subtitle:
-      "Modern financial systems must integrate seamlessly with other business applications. Our Dynamics 365 Finance Service includes integration with Microsoft and third-party platforms to create a unified business ecosystem. This integration ensures real-time data flow and improved financial transparency across departments.",
-    items: [
-      {
-        icon: "BarChart",
-        title: "Power BI Integration",
-        description: "Connect with Power BI for advanced financial reporting and analytics.",
-      },
-      {
-        icon: "FileText",
-        title: "Microsoft Excel Integration",
-        description: "Seamlessly work with financial data in Excel.",
-      },
-      {
-        icon: "Users",
-        title: "Teams Collaboration",
-        description: "Collaborate with Teams for better financial operations.",
-      },
-      {
-        icon: "Cloud",
-        title: "Azure Services Integration",
-        description: "Integrate with Azure for scalable cloud infrastructure.",
-      },
-    ],
-  },
-  reporting: {
-    tag: "FINANCIAL REPORTING & ANALYTICS",
-    title: "Intelligent Reporting Systems for Business Success",
-    subtitle:
-      "Accurate financial reporting is critical for business success. We help organizations build intelligent reporting systems using Dynamics 365 Finance and Power BI. With real-time analytics, businesses can make informed strategic decisions quickly.",
-    items: [
-      {
-        icon: "BarChart",
-        title: "Profit & Loss Reports",
-        description: "Generate accurate P&L reports for business performance tracking.",
-      },
-      {
-        icon: "PieChart",
-        title: "Balance Sheet Dashboards",
-        description: "Monitor financial health with balance sheet dashboards.",
-      },
-      {
-        icon: "TrendingUp",
-        title: "Financial Forecasting",
-        description: "Forecast financial performance with AI-driven analytics.",
-      },
-      {
-        icon: "Target",
-        title: "Executive KPI Dashboards",
-        description: "Track key financial metrics with executive dashboards.",
-      },
-    ],
-  },
-  workflowAutomation: {
-    tag: "WORKFLOW AUTOMATION IN FINANCE OPERATIONS",
-    title: "Automate Financial Processes for Efficiency and Accuracy",
-    subtitle:
-      "Manual financial processes slow down business operations and increase the risk of human error. We help organizations automate financial workflows using Microsoft Dynamics 365 Finance and Power Platform. Automation improves accuracy, reduces processing time, and enhances operational efficiency.",
-    items: [
-      {
-        icon: "FileText",
-        title: "Invoice Processing Workflows",
-        description: "Automate invoice processing with intelligent workflows.",
-      },
-      {
-        icon: "CheckCircle",
-        title: "Approval Management Systems",
-        description: "Streamline approvals with automated approval workflows.",
-      },
-      {
-        icon: "CreditCard",
-        title: "Expense Management Automation",
-        description: "Automate expense reporting and approval processes.",
-      },
-      {
-        icon: "Zap",
-        title: "Payment Processing Workflows",
-        description: "Automate payment processing with integrated workflows.",
-      },
-    ],
-  },
-  supportServices: {
-    tag: "MANAGED SUPPORT SERVICES",
-    title: "Continuous Support for Optimized Financial Systems",
-    subtitle:
-      "Our relationship does not end after implementation. We provide continuous support to ensure your financial system remains optimized and secure. We ensure your Dynamics 365 Finance environment evolves with your business needs.",
+      "Azure Virtual Desktop is the only VDI that delivers multi-session Windows 11 and Windows 10, enterprise-grade security, and Microsoft 365 Apps for Enterprise, all in the cloud . It provides a unique set of capabilities that enable organizations to transform their workforce with secure, scalable, and cost-effective virtual desktops.",
     items: [
       {
         icon: "Monitor",
-        title: "System Monitoring",
-        description: "Monitor system performance with proactive alerts and monitoring.",
+        title: "Full Windows Desktop Experience",
+        description:
+          "Deliver a full Windows 11 or Windows 10 desktop experience with multi-session capabilities. Provide users with a familiar, productive environment that works seamlessly with Microsoft 365 apps.",
+      },
+      {
+        icon: "Smartphone",
+        title: "Anywhere, Any Device Access",
+        description:
+          "Enable users to access their desktops and applications from any device—Windows, macOS, iOS, Android, or web browsers. Support remote and hybrid work with secure, anywhere access.",
+      },
+      {
+        icon: "Shield",
+        title: "Enterprise-Grade Security",
+        description:
+          "Protect your virtual desktop environment with Azure's comprehensive security capabilities including Conditional Access, Multi-Factor Authentication (MFA), Zero Trust architecture, and Microsoft Defender integration.",
+      },
+      {
+        icon: "Cloud",
+        title: "Scalable and Cost-Effective",
+        description:
+          "Scale resources up or down based on demand with Azure's pay-as-you-go model. Optimize costs with Azure Hybrid Benefit, Reserved Instances, and auto-scaling capabilities.",
+      },
+    ],
+  },
+  assessment: {
+    tag: "AZURE VIRTUAL DESKTOP READINESS ASSESSMENT",
+    title: "Evaluate Your VDI Readiness and Develop a Strategy",
+    subtitle:
+      "Before deploying Azure Virtual Desktop, organizations need a clear understanding of their current VDI environment, user requirements, and business objectives. Our AVD Readiness Assessment helps you evaluate your readiness, identify optimization opportunities, and develop a strategic deployment roadmap.",
+    items: [
+      {
+        icon: "Search",
+        title: "Current State Assessment",
+        description:
+          "Assess your current VDI environment, infrastructure, and user requirements. Evaluate existing on-premises VDI solutions (Citrix, VMware Horizon) and identify migration opportunities.",
+      },
+      {
+        icon: "Users",
+        title: "User Profile Analysis",
+        description:
+          "Analyze user profiles, application usage patterns, and performance requirements. Identify user personas and their specific VDI needs for right-sizing.",
+      },
+      {
+        icon: "Settings",
+        title: "Cost Analysis & TCO",
+        description:
+          "Compare on-premises VDI costs with Azure Virtual Desktop costs. Develop a Total Cost of Ownership (TCO) analysis to understand the financial benefits of cloud VDI.",
+      },
+      {
+        icon: "Target",
+        title: "Deployment Roadmap",
+        description:
+          "Develop a strategic deployment roadmap aligned with your business objectives. Define migration phases, success criteria, and implementation priorities.",
+      },
+    ],
+  },
+  architecture: {
+    tag: "AVD ARCHITECTURE & DESIGN",
+    title: "Design Scalable and Secure Virtual Desktop Infrastructure",
+    subtitle:
+      "A well-architected Azure Virtual Desktop deployment is essential for performance, security, and cost optimization. Our AVD Architecture Services help you design and deploy a scalable, secure, and cost-effective VDI infrastructure that meets your business requirements.",
+    items: [
+      {
+        icon: "Settings",
+        title: "Host Pool Design",
+        description:
+          "Design host pools for different user groups and workload requirements. Configure pooled (multi-session) or personal (single-session) host pools based on user needs.",
+      },
+      {
+        icon: "Monitor",
+        title: "Session Host Configuration",
+        description:
+          "Configure session hosts with Windows 11/10 multi-session, Windows Server, or Windows 10/11 Enterprise. Right-size virtual machines based on user workload requirements.",
+      },
+      {
+        icon: "Cloud",
+        title: "FSLogix Profile Management",
+        description:
+          "Implement FSLogix profile containers for user profile and Office container management. Ensure seamless user experience with fast logon and consistent settings.",
+      },
+      {
+        icon: "Network",
+        title: "Networking Architecture",
+        description:
+          "Design virtual network architecture including Azure Virtual Network (VNet), subnets, network security groups (NSGs), and Azure Firewall. Ensure secure connectivity with on-premises resources.",
+      },
+    ],
+  },
+  deployment: {
+    tag: "AZURE VIRTUAL DESKTOP DEPLOYMENT",
+    title: "Deploy and Configure Your Virtual Desktop Environment",
+    subtitle:
+      "Our Azure Virtual Desktop Deployment Services help you deploy and configure your AVD environment with proven best practices. We manage the entire deployment lifecycle from initial configuration to user access and management.",
+    items: [
+      {
+        icon: "Settings",
+        title: "AVD Service Configuration",
+        description:
+          "Configure Azure Virtual Desktop service including workspace, host pools, application groups, and session hosts. Set up service principals and role-based access control (RBAC).",
+      },
+      {
+        icon: "Monitor",
+        title: "Session Host Provisioning",
+        description:
+          "Provision session hosts with Windows 11/10 multi-session or Windows Server. Configure virtual machines, operating system, and application deployment.",
+      },
+      {
+        icon: "Users",
+        title: "User & Group Management",
+        description:
+          "Assign users and groups to application groups and workspaces. Manage user assignments and permissions for desktop and application access.",
+      },
+      {
+        icon: "Plug",
+        title: "Application Delivery",
+        description:
+          "Deploy applications to session hosts using MSIX app attach, RemoteApp, or application packaging. Deliver seamless application experiences to end users.",
+      },
+    ],
+  },
+  identitySecurity: {
+    tag: "IDENTITY & SECURITY MANAGEMENT",
+    title: "Secure Access with Enterprise-Grade Identity and Security",
+    subtitle:
+      "Security is paramount for virtual desktop environments. Our Identity and Security Services help you implement comprehensive security controls to protect your AVD environment, user identities, and data.",
+    items: [
+      {
+        icon: "Key",
+        title: "Azure Active Directory (Entra ID) Integration",
+        description:
+          "Integrate AVD with Azure Active Directory (Entra ID) for identity management. Enable single sign-on (SSO) and seamless authentication for users.",
+      },
+      {
+        icon: "Shield",
+        title: "Conditional Access Policies",
+        description:
+          "Implement Conditional Access policies to control access to virtual desktops and applications. Enforce Multi-Factor Authentication (MFA), device compliance, and location-based access controls.",
+      },
+      {
+        icon: "Lock",
+        title: "Zero Trust Architecture",
+        description:
+          "Implement Zero Trust security principles including least-privilege access, continuous verification, and micro-segmentation. Protect against threats with comprehensive security controls.",
+      },
+      {
+        icon: "Database",
+        title: "Data Protection & DLP",
+        description:
+          "Protect data with encryption, data loss prevention (DLP) policies, and information protection. Prevent unauthorized data exfiltration from virtual desktops.",
+      },
+    ],
+  },
+  fslogix: {
+    tag: "FSLOGIX PROFILE MANAGEMENT",
+    title: "Optimize User Experience with FSLogix Profile Containers",
+    subtitle:
+      "FSLogix is a critical component of Azure Virtual Desktop that provides user profile management and Office container management. It ensures a seamless user experience with fast logon times, consistent settings, and optimal performance.",
+    items: [
+      {
+        icon: "Users",
+        title: "User Profile Management",
+        description:
+          "Implement FSLogix profile containers for roaming user profiles. Ensure consistent user settings, preferences, and customizations across sessions.",
+      },
+      {
+        icon: "Cloud",
+        title: "Office Container Configuration",
+        description:
+          "Configure FSLogix Office containers for Microsoft 365 Apps. Optimize performance with Outlook cache, OneDrive sync, and Teams data in containers.",
+      },
+      {
+        icon: "Database",
+        title: "Profile Storage Management",
+        description:
+          "Manage profile storage in Azure Files or Azure NetApp Files. Implement tiered storage and lifecycle management for cost optimization.",
+      },
+      {
+        icon: "Zap",
+        title: "Performance Optimization",
+        description:
+          "Optimize FSLogix performance with VHD/VHDX disk management, caching, and network optimization. Ensure fast logon times and responsive user experience.",
+      },
+    ],
+  },
+  applicationDelivery: {
+    tag: "APPLICATION DELIVERY & MANAGEMENT",
+    title: "Deliver Applications Seamlessly to End Users",
+    subtitle:
+      "Application delivery is a key consideration for virtual desktop environments. Our Application Delivery Services help you package, deploy, and manage applications for your AVD environment.",
+    items: [
+      {
+        icon: "Package",
+        title: "MSIX App Attach",
+        description:
+          "Implement MSIX app attach for dynamic application delivery. Deliver applications on-demand without modifying the base image.",
+      },
+      {
+        icon: "Settings",
+        title: "Application Packaging",
+        description:
+          "Package applications for deployment to session hosts. Use MSIX, App-V, or traditional application packaging methods based on application requirements.",
+      },
+      {
+        icon: "Cloud",
+        title: "RemoteApp Delivery",
+        description:
+          "Deliver individual applications as RemoteApp instead of full desktops. Provide users with seamless application access without the full desktop experience.",
+      },
+      {
+        icon: "Plug",
+        title: "Application Management",
+        description:
+          "Manage application lifecycle including deployment, updates, and retirement. Ensure applications are current, secure, and available to users.",
+      },
+    ],
+  },
+  networking: {
+    tag: "NETWORKING & CONNECTIVITY",
+    title: "Design Secure and High-Performance Network Connectivity",
+    subtitle:
+      "Network connectivity is critical for virtual desktop performance. Our Networking Services help you design and implement a secure, high-performance network architecture for your AVD environment.",
+    items: [
+      {
+        icon: "Network",
+        title: "Virtual Network Design",
+        description:
+          "Design Azure Virtual Network (VNet) architecture including subnets, network security groups (NSGs), and network peering. Ensure secure and isolated network environments.",
+      },
+      {
+        icon: "Cloud",
+        title: "VPN & ExpressRoute Connectivity",
+        description:
+          "Implement secure connectivity between on-premises networks and Azure. Use VPN Gateway or ExpressRoute for private, high-bandwidth connections.",
+      },
+      {
+        icon: "Wifi",
+        title: "RDP Shortpath",
+        description:
+          "Implement RDP Shortpath for improved network performance and reliability. Enable direct UDP-based connectivity between clients and session hosts.",
+      },
+      {
+        icon: "Shield",
+        title: "Network Security",
+        description:
+          "Implement network security controls including Azure Firewall, network security groups (NSGs), and application security groups (ASGs). Protect your AVD environment from network-based threats.",
+      },
+    ],
+  },
+  performanceMonitoring: {
+    tag: "PERFORMANCE MONITORING & OPTIMIZATION",
+    title: "Monitor and Optimize Virtual Desktop Performance",
+    subtitle:
+      "Performance monitoring and optimization are essential for delivering a positive user experience. Our Performance Services help you monitor, analyze, and optimize your AVD environment for peak performance.",
+    items: [
+      {
+        icon: "Monitor",
+        title: "Performance Monitoring",
+        description:
+          "Implement performance monitoring using Azure Monitor, Log Analytics, and AVD Insights. Monitor session host performance, user experience, and application health.",
+      },
+      {
+        icon: "BarChart",
+        title: "User Experience Analytics",
+        description:
+          "Analyze user experience with Azure Virtual Desktop Insights. Identify performance bottlenecks, connectivity issues, and user satisfaction metrics.",
       },
       {
         icon: "Settings",
         title: "Performance Optimization",
-        description: "Optimize system performance for better user experience.",
+        description:
+          "Optimize session host performance with VM sizing, disk configuration, and memory management. Improve user experience with performance tuning.",
       },
       {
-        icon: "Shield",
-        title: "Compliance Updates",
-        description: "Keep your system compliant with regulatory updates.",
+        icon: "Zap",
+        title: "Auto-Scaling Configuration",
+        description:
+          "Implement auto-scaling to optimize costs and performance. Automatically scale session hosts based on user demand and workload patterns.",
+      },
+    ],
+  },
+  costOptimization: {
+    tag: "COST MANAGEMENT & OPTIMIZATION",
+    title: "Optimize Virtual Desktop Costs with Intelligent Management",
+    subtitle:
+      "Cost management is a key consideration for virtual desktop deployments. Our Cost Optimization Services help you understand, manage, and optimize your AVD costs.",
+    items: [
+      {
+        icon: "TrendingUp",
+        title: "Cost Analysis & Tracking",
+        description:
+          "Implement cost tracking and analysis using Azure Cost Management. Understand cost drivers and identify optimization opportunities.",
       },
       {
-        icon: "LifeBuoy",
-        title: "User Support",
-        description: "Provide user support and issue resolution for your finance team.",
+        icon: "Settings",
+        title: "Azure Hybrid Benefit",
+        description:
+          "Leverage Azure Hybrid Benefit to reduce costs with Windows Server and SQL Server licenses. Apply existing on-premises licenses to Azure VMs.",
+      },
+      {
+        icon: "Cloud",
+        title: "Reserved Instances",
+        description:
+          "Optimize costs with Azure Reserved Instances for predictable workloads. Commit to 1-year or 3-year terms for significant cost savings.",
+      },
+      {
+        icon: "Zap",
+        title: "Auto-Scaling & Deallocation",
+        description:
+          "Implement auto-scaling and VM deallocation to reduce costs during off-peak hours. Automatically scale resources based on demand patterns.",
       },
     ],
   },
   benefits: {
     tag: "BUSINESS BENEFITS",
-    title: "Unlock the Power of Dynamics 365 Finance Service",
+    title: "Unlock the Power of Azure Virtual Desktop Consulting",
     description:
-      "Implementing Microsoft Dynamics 365 Finance provides several long-term advantages for businesses of all sizes.",
+      "Implementing Microsoft Azure Virtual Desktop provides significant advantages for organizations of all sizes.",
     buttonLabel: "Schedule a Consultation",
     items: [
       {
-        title: "Real-Time Financial Visibility",
+        title: "Enable Remote & Hybrid Work",
         description:
-          "Gain instant access to financial data and performance metrics across departments.",
+          "Empower employees to work from anywhere, on any device. Support remote work, hybrid work, and business continuity with secure virtual desktops.",
       },
       {
-        title: "Improved Decision-Making",
-        description: "Make faster and smarter business decisions using AI-driven insights.",
-      },
-      {
-        title: "Strong Compliance & Security",
+        title: "Reduce VDI Costs",
         description:
-          "Ensure compliance with global financial regulations and data protection standards.",
+          "Eliminate expensive on-premises VDI hardware. Reduce management overhead with Azure's pay-as-you-go model and intelligent cost optimization.",
       },
       {
-        title: "Cost Efficiency",
-        description: "Reduce operational costs by automating manual financial processes.",
-      },
-      {
-        title: "Scalable Financial System",
+        title: "Simplify IT Management",
         description:
-          "Easily expand operations across regions, currencies, and business units.",
+          "Simplify virtual desktop management with Azure's cloud-native platform. Reduce operational overhead with automated provisioning and management.",
       },
       {
-        title: "Enhanced Productivity",
+        title: "Enhance Security",
         description:
-          "Improve finance team efficiency with automated workflows and centralized data.",
+          "Protect your data and applications with enterprise-grade security. Implement Zero Trust security with Conditional Access, MFA, and Defender integration.",
+      },
+      {
+        title: "Support Business Continuity",
+        description:
+          "Ensure business continuity with disaster recovery and business continuity capabilities. Maintain operations during disruptions with cloud-based VDI.",
+      },
+      {
+        title: "Scale with Confidence",
+        description:
+          "Scale your virtual desktop environment up or down based on demand. Support workforce growth and seasonal demands with flexible scaling.",
       },
     ],
   },
@@ -322,97 +416,105 @@ const data = {
     tag: "INDUSTRIES WE SERVE",
     title: "Tailored Solutions for Every Industry",
     subtitle:
-      "Our Dynamics 365 Finance Service is designed for multiple industries. Each solution is customized based on industry-specific financial requirements.",
+      "Our Azure Virtual Desktop Consulting services support organizations across various industries. Each solution is customized based on industry-specific requirements, compliance needs, and user scenarios.",
     items: [
-      { icon: "Factory", title: "Manufacturing", description: "Financial Operations" },
-      { icon: "ShoppingCart", title: "Retail", description: "Financial Management" },
-      { icon: "HeartPulse", title: "Healthcare", description: "Financial Compliance" },
-      { icon: "Building", title: "Construction", description: "Project Financials" },
-      { icon: "Landmark", title: "Financial Services", description: "Regulatory Compliance" },
-      { icon: "Truck", title: "Logistics", description: "Financial Operations" },
-      { icon: "School", title: "Education", description: "Budget Management" },
-      { icon: "Briefcase", title: "Professional Services", description: "Financial Management" },
-      { icon: "Server", title: "IT & Software", description: "Financial Operations" },
-      { icon: "Building2", title: "Government", description: "Public Financials" },
+      { icon: "Briefcase", title: "Professional Services", desc: "Remote Work" },
+      { icon: "Landmark", title: "Financial Services", desc: "Secure Access" },
+      { icon: "HeartPulse", title: "Healthcare", desc: "Virtual Care" },
+      { icon: "School", title: "Education", desc: "Remote Learning" },
+      { icon: "ShoppingCart", title: "Retail", desc: "Store Operations" },
+      { icon: "Factory", title: "Manufacturing", desc: "Factory Workers" },
+      { icon: "Server", title: "Technology", desc: "Development & Testing" },
+      { icon: "Building", title: "Government", desc: "Secure Collaboration" },
     ],
     footerLink: "Explore All Industries",
   },
   implementationProcess: {
     tag: "OUR CONSULTING PROCESS",
-    title: "Structured Approach for Successful Implementation",
+    title: "Structured Approach for VDI Success",
     subtitle:
-      "We follow a structured approach to ensure successful implementation of your Dynamics 365 Finance environment.",
+      "We follow a structured engagement model to ensure successful Azure Virtual Desktop implementation. Our process includes assessment, architecture, deployment, and ongoing optimization.",
     steps: [
       {
         step: 1,
         icon: "Search",
-        title: "Discovery Phase",
-        description: "Understand financial processes and business requirements.",
+        title: "Discovery & Assessment",
+        description:
+          "Assess your current VDI environment, user requirements, and business objectives. Develop a strategic AVD deployment roadmap.",
       },
       {
         step: 2,
         icon: "ClipboardList",
-        title: "Solution Design",
-        description: "Create a customized architecture for Dynamics 365 Finance.",
+        title: "Architecture Design",
+        description:
+          "Design a secure, scalable, and cost-optimized AVD architecture. Create a comprehensive implementation plan.",
       },
       {
         step: 3,
         icon: "Settings",
-        title: "Implementation",
-        description: "Configure system modules and financial workflows.",
+        title: "Deployment & Configuration",
+        description:
+          "Deploy and configure Azure Virtual Desktop including host pools, session hosts, and FSLogix profile management.",
       },
       {
         step: 4,
-        icon: "Database",
-        title: "Data Migration",
-        description: "Securely migrate financial data from legacy systems.",
+        icon: "Plug",
+        title: "Integration",
+        description:
+          "Integrate AVD with Azure Active Directory (Entra ID), Microsoft 365, and other enterprise services. Enable seamless user access.",
       },
       {
         step: 5,
-        icon: "Plug",
-        title: "Integration",
-        description: "Connect finance system with Microsoft and third-party tools.",
+        icon: "Users",
+        title: "User Testing & Validation",
+        description:
+          "Validate user experience with pilot testing. Ensure performance, security, and usability meet requirements.",
       },
       {
         step: 6,
-        icon: "CheckCircle",
-        title: "Testing & Validation",
-        description: "Ensure accuracy and performance before go-live.",
+        icon: "GraduationCap",
+        title: "Training & Adoption",
+        description:
+          "Train administrators and end users on AVD management and usage. Enable successful adoption across the organization.",
       },
       {
         step: 7,
         icon: "LifeBuoy",
         title: "Support & Optimization",
-        description: "Provide ongoing improvements and technical support.",
+        description:
+          "Provide ongoing support and optimization. Continuously improve performance, security, and cost efficiency.",
       },
     ],
   },
   whyChooseUs: {
-    tag: "WHY CHOOSE OUR DYNAMICS 365 FINANCE SERVICE?",
-    title: "Your Trusted Partner for Financial Excellence",
+    tag: "WHY CHOOSE JJC FOR AZURE VIRTUAL DESKTOP CONSULTING?",
+    title: "Your Trusted Partner for VDI Transformation",
     subtitle:
-      "Organizations trust us because we deliver reliable, scalable, and business-focused financial solutions. Our goal is to help businesses achieve financial excellence through modern ERP transformation.",
+      "Organizations trust us because we combine deep technical expertise with business strategy to deliver VDI solutions that drive measurable outcomes.",
     items: [
       {
         icon: "Award",
-        title: "Certified Microsoft Experts",
+        title: "Certified Azure Experts",
         description:
-          "Our team consists of certified Microsoft Dynamics 365 experts with deep financial expertise.",
+          "Our team consists of certified Azure consultants with deep expertise in Azure Virtual Desktop, FSLogix, and VDI architecture.",
       },
       {
         icon: "Target",
-        title: "End-to-End Finance Transformation",
-        description: "We provide complete finance transformation from strategy to implementation.",
+        title: "Proven Deployment Methodology",
+        description:
+          "We use battle-tested methodologies for AVD assessment, architecture, deployment, and optimization. Our approach minimizes risk and accelerates time to value.",
       },
       {
-        icon: "Shield",
-        title: "Secure Migration & Integration",
-        description: "We ensure secure data migration and seamless integration with your systems.",
+        icon: "Plug",
+        title: "End-to-End Services",
+        description:
+          "From assessment and architecture design to deployment, optimization, and ongoing support, we provide comprehensive services throughout your VDI journey.",
       },
       {
         icon: "LifeBuoy",
-        title: "Long-Term Support Partnership",
-        description: "We provide ongoing support and optimization for long-term success.",
+        title: "Long-Term Partnership",
+        description:
+          "We provide ongoing support, optimization, and strategic guidance to ensure your AVD environment continues to deliver value over the long term.",
       },
     ],
   },
@@ -420,31 +522,31 @@ const data = {
     tag: "SUCCESS STORIES",
     title: "Real Results from Real Businesses",
     subtitle:
-      "See how JJC Systems has helped organizations transform their financial operations with Dynamics 365 Finance solutions.",
+      "See how organizations have transformed their workforce with Azure Virtual Desktop solutions.",
     items: [
       {
-        tag: "Manufacturing",
-        title: "Reduced Financial Close Time by 60% with Dynamics 365 Finance",
+        tag: "Enterprise",
+        title: "50% Reduction in VDI Costs with Azure Virtual Desktop",
         description:
-          "A global manufacturing company reduced their month-end financial close time from 15 days to 6 days using automated financial workflows and real-time reporting.",
-        stat: "60%",
-        statLabel: "Faster Financial Close",
+          "A global enterprise reduced VDI infrastructure costs by 50% and improved user experience by 60% by migrating from on-premises Citrix to Azure Virtual Desktop, leveraging Azure's pay-as-you-go model and optimized VM sizing.",
+        stat: "50%",
+        statLabel: "VDI Cost Reduction",
+      },
+      {
+        tag: "Healthcare",
+        title: "10,000+ Remote Users Enabled with AVD",
+        description:
+          "A healthcare provider enabled 10,000+ remote workers to securely access patient records and clinical applications using Azure Virtual Desktop, ensuring business continuity during the pandemic.",
+        stat: "10,000+",
+        statLabel: "Remote Users Enabled",
       },
       {
         tag: "Financial Services",
-        title: "Achieved 99.9% Financial Data Accuracy with Automated Reconciliation",
+        title: "99.99% Uptime Achieved with AVD",
         description:
-          "A financial services firm achieved near-perfect data accuracy by automating reconciliation processes and eliminating manual data entry errors.",
-        stat: "99.9%",
-        statLabel: "Data Accuracy Achieved",
-      },
-      {
-        tag: "Retail",
-        title: "Increased Financial Visibility by 70% with Real-Time Dashboards",
-        description:
-          "A retail chain gained 70% better financial visibility using Power BI dashboards integrated with Dynamics 365 Finance for real-time performance monitoring.",
-        stat: "70%",
-        statLabel: "Financial Visibility Increase",
+          "A financial services firm achieved 99.99% uptime and improved security compliance by implementing Azure Virtual Desktop with Conditional Access policies and multi-factor authentication.",
+        stat: "99.99%",
+        statLabel: "Uptime Achieved",
       },
     ],
   },
@@ -453,70 +555,72 @@ const data = {
     title: "Got Questions? We've Got Answers.",
     items: [
       {
-        question: "What is Dynamics 365 Finance Service?",
+        question: "What is Microsoft Azure Virtual Desktop?",
         answer:
-          "It is a consulting service that helps businesses implement, configure, migrate, integrate, and support Microsoft Dynamics 365 Finance for financial management.",
+          "Microsoft Azure Virtual Desktop is a comprehensive desktop and application virtualization service that runs in Azure. It enables organizations to deliver a full Windows desktop experience with multi-session capabilities, enterprise-grade security, and seamless integration with Microsoft 365.",
       },
       {
-        question: "What does Microsoft Dynamics 365 Finance do?",
+        question: "What are the key benefits of Azure Virtual Desktop?",
         answer:
-          "It helps organizations manage accounting, budgeting, forecasting, compliance, and global financial operations in a unified cloud platform.",
+          "Key benefits include enabling remote and hybrid work, reducing VDI costs (eliminate on-premises hardware), simplifying IT management (cloud-native platform), enhancing security (Zero Trust, Conditional Access), supporting business continuity (DR capabilities), and scaling with confidence (flexible scaling based on demand).",
       },
       {
-        question: "Can Dynamics 365 Finance integrate with other Microsoft tools?",
+        question: "What is Windows 11/10 multi-session?",
         answer:
-          "Yes, it integrates with Power BI, Excel, Teams, Azure, and other Microsoft applications for seamless operations.",
+          "Windows 11/10 multi-session is a unique capability of Azure Virtual Desktop that allows multiple users to connect to the same Windows desktop simultaneously. This enables significant cost savings compared to traditional VDI where each user requires a separate VM.",
       },
       {
-        question: "Do you provide migration services?",
+        question: "What is FSLogix?",
         answer:
-          "Yes, we provide secure migration from legacy ERP systems like SAP, Oracle, and Dynamics AX.",
+          "FSLogix is a profile management solution for Azure Virtual Desktop that provides user profile and Office container management. It ensures a seamless user experience with fast logon times, consistent settings, and optimal performance.",
       },
       {
-        question: "Is Dynamics 365 Finance suitable for large enterprises?",
-        answer: "Yes, it is designed for medium and large enterprises with complex financial operations.",
-      },
-      {
-        question: "Do you offer ongoing support?",
+        question: "What is the difference between pooled and personal host pools?",
         answer:
-          "Yes, we provide full managed support including monitoring, optimization, and troubleshooting.",
+          "Pooled host pools (multi-session) allow multiple users to share the same session hosts, optimizing costs for task workers. Personal host pools (single-session) assign dedicated session hosts to each user, providing personalized experiences for power users and developers.",
       },
       {
-        question: "Can financial reports be customized?",
+        question: "How does Azure Virtual Desktop ensure security?",
         answer:
-          "Yes, we build custom dashboards and reports using Power BI and Dynamics 365 tools.",
+          "AVD provides enterprise-grade security with Azure Active Directory (Entra ID) integration, Conditional Access policies, Multi-Factor Authentication (MFA), Zero Trust architecture, data encryption, and Microsoft Defender integration for comprehensive threat protection.",
       },
       {
-        question: "How long does implementation take?",
+        question: "What is RDP Shortpath?",
         answer:
-          "It depends on business size and complexity, typically ranging from a few weeks to several months.",
+          "RDP Shortpath is a feature that improves network performance and reliability for Azure Virtual Desktop by enabling direct UDP-based connectivity between clients and session hosts, reducing latency and improving user experience.",
       },
       {
-        question: "Is Dynamics 365 Finance cloud-based?",
-        answer: "Yes, it is a fully cloud-based ERP financial management solution.",
-      },
-      {
-        question: "Why choose your consulting services?",
+        question: "How does Azure Virtual Desktop support cost optimization?",
         answer:
-          "Because we provide expert-led implementation, integration, migration, and long-term support tailored to your business needs.",
+          "AVD supports cost optimization through Azure Hybrid Benefit (use existing Windows Server licenses), Reserved Instances (1-3 year commitments), auto-scaling (scale based on demand), VM deallocation (reduce costs during off-peak hours), and right-sizing VMs based on workload requirements.",
+      },
+      {
+        question: "What devices can access Azure Virtual Desktop?",
+        answer:
+          "Azure Virtual Desktop can be accessed from any device including Windows, macOS, iOS, Android, and web browsers. Users can access their desktops and applications from virtually any endpoint.",
+      },
+      {
+        question: "Why choose JJC for Azure Virtual Desktop consulting?",
+        answer:
+          "Our certified Azure experts provide expert-led assessment, architecture design, deployment, optimization, and ongoing support. We combine deep technical expertise with business strategy to deliver VDI solutions that drive measurable outcomes.",
       },
     ],
   },
   cta: {
-    title: "Ready to Transform Your Financial Operations with Dynamics 365 Finance?",
+    title: "Ready to Transform Your Workforce with Azure Virtual Desktop?",
     description:
-      "Let's empower your organization with modern financial management to gain real-time visibility, automate processes, and drive business growth.",
+      "Let's empower your organization with secure, scalable virtual desktops to enable remote work, enhance security, and reduce costs with Microsoft Azure Virtual Desktop.",
     primaryLabel: "Schedule a Consultation",
     secondaryLabel: "Request an Assessment",
   },
   theme: {
-    accent: "#00A3AD",
-    accentDark: "#00858A",
-    accentLight: "#33BCC6",
-    accentSoft: "rgba(0,163,173,0.08)",
-    heroStart: "#0A1A1A",
-    heroEnd: "#005A5A",
-    accentRgb: "0,163,173",
+    accent: "#005BA1",
+    accentDark: "#004A82",
+    accentLight: "#3380B8",
+    accentSoft: "rgba(0,91,161,0.08)",
+    heroStart: "#0A1A2A",
+    heroEnd: "#003A6A",
+    accentRgb: "0,91,161",
   },
 };
 
@@ -527,28 +631,28 @@ const seed = async () => {
     const category = await Category.findOne({ slug: "platforms" });
 
     const sub = category.subcategories.find(
-      (x) => x.slug === "dynamics-365-finance-service"
+      (x) => x.slug === "microsoft-azure-virtual-desktop"
     );
 
     if (!sub) {
       throw new Error("subcategory not found");
     }
 
-    await Platform.deleteOne({ slug: "dynamics-365-finance-service" });
+    await Platform.deleteOne({ slug: "microsoft-azure-virtual-desktop" });
 
     await Platform.create({
       ...data,
-      slug: "dynamics-365-finance-service",
-      urlPath: "/platforms/dynamics-365-finance-service",
+      slug: "microsoft-azure-virtual-desktop",
+      urlPath: "/platforms/microsoft-azure-virtual-desktop",
       subCategory: sub._id,
       isPublished: true,
-      order: 6,
+      order: 14,
     });
 
-    console.log("Dynamics 365 Finance Added");
+    console.log("Microsoft Azure Virtual Desktop Added Successfully");
     process.exit();
   } catch (err) {
-    console.log(err);
+    console.error("Error seeding Microsoft Azure Virtual Desktop:", err);
     process.exit(1);
   }
 };
