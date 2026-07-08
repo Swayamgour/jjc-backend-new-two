@@ -323,6 +323,7 @@ const platformSchema = new mongoose.Schema(
       items: [
         {
           _id: false,
+          icon:String,
           title: String,
           description: String,
         },

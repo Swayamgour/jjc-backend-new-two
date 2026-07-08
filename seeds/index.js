@@ -1,121 +1,556 @@
-require("dotenv").config();
 const mongoose = require("mongoose");
-const Service = require("../models/Service");
+const dotenv = require("dotenv");
+const slugify = require("slugify");
+
 const Platform = require("../models/Platform");
-const Solution = require("../models/Solution");
-const Industry = require("../models/Industry");
-const User = require("../models/User");
+const Category = require("../models/Category");
 
-const connectDB = require("../config/db");
+dotenv.config();
 
-// ---- SEED DATA (from PDF blueprint) ----
-
-const services = [
-  { title: "ERP, Finance & Operations", slug: "erp-finance-operations", shortDescription: "Modernize finance, procurement, and operations with Microsoft Dynamics 365.", hero: { heading: "ERP, Finance & Operations Consulting", subHeading: "Streamline your financial operations with Microsoft Dynamics 365." }, overview: "JJC Systems helps businesses evaluate, implement, and optimize Microsoft Dynamics 365 Finance and Operations to connect finance, supply chain, and core business processes.", isPublished: true, order: 1 },
-  { title: "CRM, Customer Service & Sales Operations", slug: "crm-customer-service-sales", shortDescription: "Transform customer engagement with Dynamics 365 Sales and Customer Service.", hero: { heading: "CRM & Sales Operations Consulting", subHeading: "Connect sales, service, and marketing on a unified Microsoft platform." }, overview: "We help organizations implement Microsoft Dynamics 365 CRM solutions covering sales pipeline management, customer service workflows, and marketing automation.", isPublished: true, order: 2 },
-  { title: "AI Readiness & Copilot Enablement", slug: "ai-readiness-copilot-enablement", shortDescription: "Prepare your Microsoft 365 environment for Copilot adoption with a structured readiness assessment.", hero: { heading: "Microsoft Copilot Readiness Assessment", subHeading: "Evaluate your data governance, security posture, and licensing before Copilot rollout." }, overview: "Microsoft Copilot requires a well-governed M365 environment. JJC Systems conducts readiness assessments covering permissions, data classification, and security baselines.", isPublished: true, order: 3 },
-  { title: "Modern Workplace", slug: "modern-workplace", shortDescription: "Enable hybrid work with Microsoft 365, Teams, and SharePoint.", hero: { heading: "Modern Workplace Solutions", subHeading: "Build a connected, collaborative, and secure hybrid work environment." }, overview: "We help organizations transition to modern workplace environments using Microsoft 365 collaboration tools, governance frameworks, and change management support.", isPublished: true, order: 4 },
-  { title: "Intranet Portals & Document Management", slug: "intranet-portals-document-management", shortDescription: "Design and deploy SharePoint intranet portals and structured document management systems.", hero: { heading: "SharePoint Intranet & Document Management", subHeading: "Create a connected intranet with controlled document workflows." }, overview: "JJC Systems designs SharePoint-based intranet portals that improve internal communication and implements controlled document management systems.", isPublished: true, order: 5 },
-  { title: "Security, Identity & Compliance", slug: "security-identity-compliance", shortDescription: "Strengthen your Microsoft security posture with Defender, Entra ID, and Purview.", hero: { heading: "Microsoft Security, Identity & Compliance", subHeading: "Protect your organization with a layered Microsoft security architecture." }, overview: "We help businesses assess and improve their security posture using Microsoft Defender, Entra ID, Intune, and Purview across identity, endpoint, and data layers.", isPublished: true, order: 6 },
-  { title: "Data, Business Intelligence & Reporting", slug: "data-business-intelligence-reporting", shortDescription: "Turn business data into actionable insights with Microsoft Fabric and Power BI.", hero: { heading: "Data, BI & Reporting Consulting", subHeading: "Build dashboards and reports that drive informed decisions." }, overview: "JJC Systems helps organizations connect data sources, build Power BI dashboards, and establish reporting frameworks using Microsoft Fabric and Power BI.", isPublished: true, order: 7 },
-  { title: "Endpoint & Device Management", slug: "endpoint-device-management", shortDescription: "Manage and secure corporate devices with Microsoft Intune and Entra ID.", hero: { heading: "Endpoint & Device Management Consulting", subHeading: "Deploy and manage devices securely across your organization." }, overview: "We help IT teams implement Microsoft Intune for mobile device management, application deployment, and endpoint compliance policies.", isPublished: true, order: 8 },
-  { title: "Business Process Automation", slug: "business-process-automation", shortDescription: "Automate repetitive workflows using Power Automate, Power Apps, and Microsoft 365.", hero: { heading: "Business Process Automation Consulting", subHeading: "Eliminate manual processes with Microsoft Power Platform automation." }, overview: "JJC Systems helps identify, map, and automate business processes using Power Automate flows, Power Apps, and Microsoft 365 capabilities.", isPublished: true, order: 9 },
-  { title: "Teams Calling & Business Voice", slug: "teams-calling-business-voice", shortDescription: "Migrate business phone systems to Microsoft Teams Phone.", hero: { heading: "Teams Calling & Business Voice Consulting", subHeading: "Replace traditional phone systems with Microsoft Teams Phone." }, overview: "We help organizations plan and implement Microsoft Teams Phone (formerly Business Voice), covering direct routing, calling plans, and user adoption.", isPublished: true, order: 10 },
-  { title: "Cloud, Virtual Desktop & Infrastructure", slug: "cloud-virtual-desktop-infrastructure", shortDescription: "Design and deploy cloud infrastructure and Azure Virtual Desktop environments.", hero: { heading: "Cloud & Infrastructure Consulting", subHeading: "Migrate, modernize, and manage your infrastructure on Azure." }, overview: "JJC Systems helps businesses plan cloud migration strategies, deploy Azure infrastructure, and implement Azure Virtual Desktop for secure remote access.", isPublished: true, order: 11 },
-  { title: "Enterprise System Integration", slug: "enterprise-system-integration", shortDescription: "Connect Microsoft and third-party systems with Azure Integration Services.", hero: { heading: "Enterprise System Integration Consulting", subHeading: "Connect your Microsoft ecosystem with existing business systems." }, overview: "We design integration architectures using Azure Logic Apps, API Management, and Service Bus to connect Dynamics 365, M365, and third-party business systems.", isPublished: true, order: 12 },
-  { title: "Microsoft Licensing & Optimization", slug: "microsoft-licensing-optimization", shortDescription: "Audit, optimize, and right-size your Microsoft licensing estate.", hero: { heading: "Microsoft Licensing & Optimization Consulting", subHeading: "Stop overpaying for Microsoft licenses. Optimize for what you use." }, overview: "JJC Systems conducts Microsoft licensing assessments to identify unused licenses, ensure compliance, and recommend cost-effective licensing structures.", isPublished: true, order: 13 },
-];
-
-const platforms = [
-  { title: "Microsoft 365 Consulting", slug: "microsoft-365-consulting", urlPath: "/microsoft-365-consulting/", category: "Microsoft365", shortDescription: "Microsoft 365 tenant setup, migration, governance, adoption, and optimization.", isPublished: true, order: 1 },
-  { title: "SharePoint Consulting Services", slug: "sharepoint-consulting-services", urlPath: "/sharepoint-consulting-services/", category: "Microsoft365", shortDescription: "SharePoint intranet design, document management, migration, and governance.", isPublished: true, order: 2 },
-  { title: "Microsoft Teams Consulting", slug: "microsoft-teams-consulting", urlPath: "/microsoft-teams-consulting/", category: "Teams", shortDescription: "Teams deployment, governance, adoption, and Teams Phone implementation.", isPublished: true, order: 3 },
-  { title: "Teams Phone Consulting", slug: "teams-phone-consulting", urlPath: "/teams-phone-consulting/", category: "Teams", shortDescription: "Migrate your business phone system to Microsoft Teams Phone.", isPublished: true, order: 4 },
-  { title: "Microsoft Security Consulting", slug: "microsoft-security-consulting", urlPath: "/microsoft-security-consulting/", category: "Security", shortDescription: "Security assessment, implementation, and ongoing management across the Microsoft security stack.", isPublished: true, order: 5 },
-  { title: "Microsoft Defender Consulting", slug: "microsoft-defender-consulting", urlPath: "/microsoft-defender-consulting/", category: "Security", shortDescription: "Deploy and configure Microsoft Defender for endpoint, identity, and cloud.", isPublished: true, order: 6 },
-  { title: "Microsoft Entra ID Consulting", slug: "microsoft-entra-id-consulting", urlPath: "/microsoft-entra-id-consulting/", category: "Security", shortDescription: "Identity governance, conditional access, SSO, and MFA with Microsoft Entra ID.", isPublished: true, order: 7 },
-  { title: "Microsoft Intune Consulting", slug: "microsoft-intune-consulting", urlPath: "/microsoft-intune-consulting/", category: "Security", shortDescription: "Device enrollment, compliance policies, application management with Microsoft Intune.", isPublished: true, order: 8 },
-  { title: "Power Platform Consulting Services", slug: "power-platform-consulting-services", urlPath: "/power-platform-consulting-services/", category: "PowerPlatform", shortDescription: "Power Apps, Power Automate, Power BI, and Power Pages consulting.", isPublished: true, order: 9 },
-  { title: "Microsoft Power BI Consulting Services", slug: "power-bi-consulting-services", urlPath: "/power-bi-consulting-services/", category: "PowerPlatform", shortDescription: "Data modeling, dashboard design, and Power BI reporting consulting.", isPublished: true, order: 10 },
-  { title: "Microsoft Copilot Readiness", slug: "microsoft-copilot-readiness", urlPath: "/microsoft-copilot-readiness/", category: "Microsoft365", shortDescription: "Assess your M365 environment readiness for Microsoft Copilot adoption.", isPublished: true, order: 11 },
-  { title: "Dynamics 365 Consulting", slug: "dynamics-365-consulting", urlPath: "/dynamics-365-consulting/", category: "Dynamics365", shortDescription: "Dynamics 365 implementation, migration, integration, and support.", isPublished: true, order: 12 },
-  { title: "Business Central Consulting", slug: "business-central-consulting", urlPath: "/business-central-consulting/", category: "Dynamics365", shortDescription: "Dynamics 365 Business Central for SMB finance, inventory, and operations.", isPublished: true, order: 13 },
-  { title: "Azure Consulting Services", slug: "azure-consulting-services", urlPath: "/azure-consulting-services/", category: "Azure", shortDescription: "Azure cloud migration, infrastructure design, and ongoing Azure management.", isPublished: true, order: 14 },
-];
-
-const solutions = [
-  { title: "Modern Work", slug: "modern-work", urlPath: "/solutions/modern-work/", shortDescription: "Collaboration and workforce productivity outcomes with Microsoft 365.", isPublished: true, order: 1 },
-  { title: "Microsoft Security Solutions", slug: "microsoft-security", urlPath: "/solutions/microsoft-security/", shortDescription: "Layered security across identity, endpoint, and data.", isPublished: true, order: 2 },
-  { title: "Cloud Infrastructure", slug: "cloud-infrastructure", urlPath: "/solutions/cloud-infrastructure/", shortDescription: "Business-need cloud infrastructure and modernization on Azure.", isPublished: true, order: 3 },
-  { title: "Data & AI Solutions", slug: "data-ai", urlPath: "/solutions/data-ai/", shortDescription: "Connect data, build intelligence, and enable AI-driven decisions.", isPublished: true, order: 4 },
-  { title: "Business Applications", slug: "business-applications", urlPath: "/solutions/business-applications/", shortDescription: "ERP and CRM modernization with Microsoft Dynamics 365.", isPublished: true, order: 5 },
-  { title: "Microsoft 365 Optimization", slug: "microsoft-365-optimization", urlPath: "/solutions/microsoft-365-optimization/", shortDescription: "Maximize return from your existing Microsoft 365 investment.", isPublished: true, order: 6 },
-  { title: "Cloud Migration", slug: "microsoft-cloud-migration", urlPath: "/solutions/microsoft-cloud-migration/", shortDescription: "Structured migration from on-premises or competing clouds to Microsoft Azure.", isPublished: true, order: 7 },
-  { title: "SharePoint Intranet & Document Management", slug: "sharepoint-intranet-document-management", urlPath: "/solutions/sharepoint-intranet-document-management/", shortDescription: "Intranet design and controlled document management workflows.", isPublished: true, order: 8 },
-  { title: "Power BI Dashboards & Reporting", slug: "power-bi-dashboards-reporting", urlPath: "/solutions/power-bi-dashboards-reporting/", shortDescription: "Management dashboards and KPI reporting for data-driven decisions.", isPublished: true, order: 9 },
-  { title: "Workflow Automation", slug: "workflow-automation", urlPath: "/solutions/workflow-automation/", shortDescription: "Automate manual processes with Microsoft Power Automate.", isPublished: true, order: 10 },
-  { title: "Endpoint Management", slug: "endpoint-management", urlPath: "/solutions/endpoint-management/", shortDescription: "Device control and endpoint security with Microsoft Intune.", isPublished: true, order: 11 },
-  { title: "CRM & ERP Modernization", slug: "crm-erp-modernization", urlPath: "/solutions/crm-erp-modernization/", shortDescription: "Replace or improve disconnected business systems with Dynamics 365.", isPublished: true, order: 12 },
-  { title: "Microsoft Managed Services", slug: "microsoft-managed-services", urlPath: "/solutions/microsoft-managed-services/", shortDescription: "Ongoing Microsoft platform support and management.", isPublished: true, order: 13 },
-];
-
-const industries = [
-  { title: "Manufacturing", slug: "manufacturing", urlPath: "/industries/manufacturing/", overview: "Microsoft solutions for manufacturing production, inventory, procurement, quality, and operations reporting.", workflowTopics: ["Production", "Inventory", "Procurement", "Quality Checks", "Finance Handoffs", "Operational Reporting"], isPublished: true, order: 1 },
-  { title: "Healthcare", slug: "healthcare", urlPath: "/industries/healthcare/", overview: "Microsoft solutions for healthcare security, data handling, approvals, and clinical workflows.", workflowTopics: ["Security Roles", "Data Handling", "Approvals", "Reporting", "Service Workflows"], isPublished: true, order: 2 },
-  { title: "Construction", slug: "construction", urlPath: "/industries/construction/", overview: "Microsoft solutions for construction project management, field coordination, document control, and cost visibility.", workflowTopics: ["Projects", "Field Updates", "Document Control", "Purchasing", "Cost Visibility"], isPublished: true, order: 3 },
-  { title: "Professional Services", slug: "professional-services", urlPath: "/industries/professional-services/", overview: "Microsoft solutions for professional services pipeline management, resource planning, and invoicing.", workflowTopics: ["Pipeline", "Project Tracking", "Resources", "Time & Expense", "Invoicing"], isPublished: true, order: 4 },
-  { title: "Nonprofit", slug: "nonprofit", urlPath: "/industries/nonprofit/", overview: "Microsoft solutions for nonprofit donor management, collaboration, and grants reporting.", workflowTopics: ["Donor/Member Data", "Collaboration", "Reporting", "Grants", "Program Operations"], isPublished: true, order: 5 },
-  { title: "Financial Services", slug: "financial-services", urlPath: "/industries/financial-services/", overview: "Microsoft solutions for financial services security, compliance-aware workflows, and client communication.", workflowTopics: ["Security", "Approvals", "Client Communication", "Reporting", "Compliance Workflows"], isPublished: true, order: 6 },
-  { title: "Energy", slug: "energy", urlPath: "/industries/energy/", overview: "Microsoft solutions for energy asset visibility, field coordination, and operational controls.", workflowTopics: ["Asset Visibility", "Workflow Reporting", "Field Coordination", "Operational Controls"], isPublished: true, order: 7 },
-  { title: "Logistics", slug: "logistics", urlPath: "/industries/logistics/", overview: "Microsoft solutions for logistics order management, dispatch, warehouse visibility, and tracking.", workflowTopics: ["Orders", "Vendors", "Dispatch", "Warehouse Visibility", "Tracking", "Reporting"], isPublished: true, order: 8 },
-  { title: "Education", slug: "education", urlPath: "/industries/education/", overview: "Microsoft solutions for education collaboration, data governance, security, and reporting.", workflowTopics: ["Collaboration", "Data Governance", "Reporting", "Security", "Adoption"], isPublished: true, order: 9 },
-];
-
-const seedDB = async () => {
-  await connectDB();
-
-  console.log("🌱 Seeding JJC Systems database...");
-
-  // Clear existing
-  await Promise.all([
-    Service.deleteMany({}),
-    Platform.deleteMany({}),
-    Solution.deleteMany({}),
-    Industry.deleteMany({}),
-  ]);
-
-  // Insert seed data
-  const [seededServices, seededPlatforms, seededSolutions, seededIndustries] =
-    await Promise.all([
-      Service.insertMany(services),
-      Platform.insertMany(platforms),
-      Solution.insertMany(solutions),
-      Industry.insertMany(industries),
-    ]);
-
-  console.log(`✅ ${seededServices.length} Services seeded`);
-  console.log(`✅ ${seededPlatforms.length} Platforms seeded`);
-  console.log(`✅ ${seededSolutions.length} Solutions seeded`);
-  console.log(`✅ ${seededIndustries.length} Industries seeded`);
-
-  // Create default admin user
-  const existingAdmin = await User.findOne({ email: "admin@jjcsystems.com" });
-  if (!existingAdmin) {
-    await User.create({
-      name: "JJC Admin",
-      email: "admin@jjcsystems.com",
-      password: "Admin@JJC2024",
-      role: "admin",
-    });
-    console.log("✅ Default admin created: admin@jjcsystems.com / Admin@JJC2024");
-    console.log("⚠️  CHANGE THE DEFAULT PASSWORD IMMEDIATELY!");
-  }
-
-  console.log("\n🎉 Database seeded successfully!");
-  process.exit(0);
+const data = {
+  title: "Dynamics 365 Finance",
+  badge:
+    "EMPOWER YOUR FINANCIAL OPERATIONS WITH MICROSOFT DYNAMICS 365 FINANCE.",
+  shortDescription:
+    "In today's fast-changing business environment, organizations need more than traditional accounting tools to manage financial complexity. Businesses require real-time financial visibility, automation, compliance readiness, and intelligent forecasting to stay competitive. This is where Microsoft Dynamics 365 Finance becomes a powerful solution.",
+  breadcrumb: ["Home", "Platforms", "Dynamics 365 Finance"],
+  hero: {
+    heading: "Dynamics 365 Finance",
+    highlightedHeading: "Empower Your Financial Operations",
+    description:
+      "Microsoft Dynamics 365 Finance helps organizations streamline financial operations, automate accounting processes, and gain complete control over global financial management.",
+    subDescription:
+      "JJC Systems implements Microsoft Dynamics 365 Finance solutions end-to-end — from strategy and configuration to training and ongoing support.",
+    badges: [
+      "Microsoft Solutions Partner",
+      "Finance Transformation Experts",
+      "End-to-End Support",
+    ],
+  },
+  overview: {
+    tag: "WHAT IS DYNAMICS 365 FINANCE?",
+    title: "Dynamics 365 Finance Service",
+    brandLabel: "Dynamics 365 Finance",
+    paragraphs: [
+      "Our Dynamics 365 Finance Service helps organizations streamline financial operations, automate accounting processes, and gain complete control over global financial management. As a trusted Microsoft Dynamics 365 consultant, we deliver end-to-end solutions including implementation, migration, integration, reporting, and ongoing support.",
+      "Whether you are upgrading from legacy ERP systems or implementing a cloud-based financial platform for the first time, our Dynamics 365 consulting services ensure a smooth and successful transformation. From strategy to implementation, JJC Systems helps you unlock the full potential of Dynamics 365 Finance.",
+    ],
+    checklist: [
+      "Dynamics 365 Finance implementation",
+      "Financial system configuration",
+      "ERP modernization consulting",
+      "Migration from legacy systems",
+      "Integration with Microsoft ecosystem",
+      "Financial reporting & analytics",
+      "General Ledger (GL) management",
+      "Accounts Payable (AP)",
+      "Accounts Receivable (AR)",
+      "Fixed asset management",
+      "Cash flow management",
+      "Budgeting and forecasting",
+      "Bank reconciliation",
+      "Multi-currency operations",
+      "Tax management",
+      "Financial consolidation",
+      "Ongoing support & optimization",
+    ],
+  },
+  capabilities: {
+    tag: "WHY CHOOSE OUR DYNAMICS 365 FINANCE SERVICE?",
+    title: "Tailored Financial Solutions Aligned with Your Business",
+    subtitle:
+      "Financial management is the backbone of every organization. Poor financial systems lead to delayed reporting, errors in accounting, compliance risks, and inefficient decision-making. Our consultants design tailored financial solutions that align with your business structure and growth goals. We focus on delivering scalable, secure, and intelligent finance solutions built on Microsoft cloud technology.",
+    items: [
+      {
+        icon: "Settings",
+        title: "Financial System Configuration",
+        description:
+          "Configure Dynamics 365 Finance to match your business structure and requirements.",
+      },
+      {
+        icon: "Server",
+        title: "ERP Modernization Consulting",
+        description:
+          "Modernize your financial operations with cloud-based ERP solutions.",
+      },
+      {
+        icon: "Database",
+        title: "Migration from Legacy Systems",
+        description: "Securely migrate financial data from legacy ERP systems.",
+      },
+      {
+        icon: "Plug",
+        title: "Integration with Microsoft Ecosystem",
+        description: "Seamlessly integrate with Power BI, Excel, Teams, and Azure.",
+      },
+    ],
+  },
+  implementation: {
+    tag: "DYNAMICS 365 FINANCE IMPLEMENTATION SERVICES",
+    title: "Proper Planning and Structured Execution for Success",
+    subtitle:
+      "A successful ERP finance system starts with proper planning and structured execution. Our implementation approach ensures minimal disruption and maximum efficiency. Our implementation methodology follows Microsoft best practices to ensure accuracy, scalability, and long-term stability.",
+    items: [
+      {
+        icon: "ClipboardList",
+        title: "Business Requirement Analysis",
+        description: "Understand your financial processes and business requirements.",
+      },
+      {
+        icon: "Settings",
+        title: "System Architecture Design",
+        description: "Design a scalable system architecture for financial operations.",
+      },
+      {
+        icon: "Database",
+        title: "General Ledger Configuration",
+        description: "Configure general ledger and chart of accounts for your business.",
+      },
+      {
+        icon: "Shield",
+        title: "Compliance Setup",
+        description: "Set up tax configuration and compliance for global operations.",
+      },
+    ],
+  },
+  financialManagement: {
+    tag: "FINANCIAL MANAGEMENT & ACCOUNTING SOLUTIONS",
+    title: "Powerful Tools to Manage Global Financial Operations",
+    subtitle:
+      "Microsoft Dynamics 365 Finance provides powerful tools to manage global financial operations. Our consulting services help organizations configure and optimize these features for maximum value. With structured financial processes, businesses gain better control and improved decision-making capabilities.",
+    items: [
+      {
+        icon: "Database",
+        title: "General Ledger Management",
+        description: "Manage general ledger with structured accounting processes.",
+      },
+      {
+        icon: "CreditCard",
+        title: "Accounts Payable & Receivable",
+        description: "Streamline AP and AR processes for efficient financial management.",
+      },
+      {
+        icon: "Building",
+        title: "Fixed Asset Management",
+        description: "Track and manage fixed assets with automated depreciation.",
+      },
+      {
+        icon: "TrendingUp",
+        title: "Budgeting & Forecasting",
+        description: "Plan budgets and forecast financial performance with confidence.",
+      },
+    ],
+  },
+  migration: {
+    tag: "MIGRATION SERVICES FOR DYNAMICS 365 FINANCE",
+    title: "Secure and Seamless Migration from Legacy Systems",
+    subtitle:
+      "Migrating from legacy ERP systems can be complex and risky without proper planning. Our experts ensure secure and seamless migration to Dynamics 365 Finance. We ensure data integrity and business continuity throughout the migration process.",
+    items: [
+      {
+        icon: "Server",
+        title: "Legacy ERP Migration",
+        description: "Migrate from Microsoft Dynamics AX, SAP, Oracle, and QuickBooks.",
+      },
+      {
+        icon: "Database",
+        title: "Data Extraction & Cleansing",
+        description: "Extract and cleanse financial data from legacy systems.",
+      },
+      {
+        icon: "Shield",
+        title: "Validation & Reconciliation",
+        description: "Validate and reconcile data for accuracy and integrity.",
+      },
+      {
+        icon: "CheckCircle",
+        title: "Post-Migration Support",
+        description: "Provide post-migration support for smooth business continuity.",
+      },
+    ],
+  },
+  integration: {
+    tag: "INTEGRATION WITH MICROSOFT ECOSYSTEM",
+    title: "Unified Business Ecosystem for Real-Time Data Flow",
+    subtitle:
+      "Modern financial systems must integrate seamlessly with other business applications. Our Dynamics 365 Finance Service includes integration with Microsoft and third-party platforms to create a unified business ecosystem. This integration ensures real-time data flow and improved financial transparency across departments.",
+    items: [
+      {
+        icon: "BarChart",
+        title: "Power BI Integration",
+        description: "Connect with Power BI for advanced financial reporting and analytics.",
+      },
+      {
+        icon: "FileText",
+        title: "Microsoft Excel Integration",
+        description: "Seamlessly work with financial data in Excel.",
+      },
+      {
+        icon: "Users",
+        title: "Teams Collaboration",
+        description: "Collaborate with Teams for better financial operations.",
+      },
+      {
+        icon: "Cloud",
+        title: "Azure Services Integration",
+        description: "Integrate with Azure for scalable cloud infrastructure.",
+      },
+    ],
+  },
+  reporting: {
+    tag: "FINANCIAL REPORTING & ANALYTICS",
+    title: "Intelligent Reporting Systems for Business Success",
+    subtitle:
+      "Accurate financial reporting is critical for business success. We help organizations build intelligent reporting systems using Dynamics 365 Finance and Power BI. With real-time analytics, businesses can make informed strategic decisions quickly.",
+    items: [
+      {
+        icon: "BarChart",
+        title: "Profit & Loss Reports",
+        description: "Generate accurate P&L reports for business performance tracking.",
+      },
+      {
+        icon: "PieChart",
+        title: "Balance Sheet Dashboards",
+        description: "Monitor financial health with balance sheet dashboards.",
+      },
+      {
+        icon: "TrendingUp",
+        title: "Financial Forecasting",
+        description: "Forecast financial performance with AI-driven analytics.",
+      },
+      {
+        icon: "Target",
+        title: "Executive KPI Dashboards",
+        description: "Track key financial metrics with executive dashboards.",
+      },
+    ],
+  },
+  workflowAutomation: {
+    tag: "WORKFLOW AUTOMATION IN FINANCE OPERATIONS",
+    title: "Automate Financial Processes for Efficiency and Accuracy",
+    subtitle:
+      "Manual financial processes slow down business operations and increase the risk of human error. We help organizations automate financial workflows using Microsoft Dynamics 365 Finance and Power Platform. Automation improves accuracy, reduces processing time, and enhances operational efficiency.",
+    items: [
+      {
+        icon: "FileText",
+        title: "Invoice Processing Workflows",
+        description: "Automate invoice processing with intelligent workflows.",
+      },
+      {
+        icon: "CheckCircle",
+        title: "Approval Management Systems",
+        description: "Streamline approvals with automated approval workflows.",
+      },
+      {
+        icon: "CreditCard",
+        title: "Expense Management Automation",
+        description: "Automate expense reporting and approval processes.",
+      },
+      {
+        icon: "Zap",
+        title: "Payment Processing Workflows",
+        description: "Automate payment processing with integrated workflows.",
+      },
+    ],
+  },
+  supportServices: {
+    tag: "MANAGED SUPPORT SERVICES",
+    title: "Continuous Support for Optimized Financial Systems",
+    subtitle:
+      "Our relationship does not end after implementation. We provide continuous support to ensure your financial system remains optimized and secure. We ensure your Dynamics 365 Finance environment evolves with your business needs.",
+    items: [
+      {
+        icon: "Monitor",
+        title: "System Monitoring",
+        description: "Monitor system performance with proactive alerts and monitoring.",
+      },
+      {
+        icon: "Settings",
+        title: "Performance Optimization",
+        description: "Optimize system performance for better user experience.",
+      },
+      {
+        icon: "Shield",
+        title: "Compliance Updates",
+        description: "Keep your system compliant with regulatory updates.",
+      },
+      {
+        icon: "LifeBuoy",
+        title: "User Support",
+        description: "Provide user support and issue resolution for your finance team.",
+      },
+    ],
+  },
+  benefits: {
+    tag: "BUSINESS BENEFITS",
+    title: "Unlock the Power of Dynamics 365 Finance Service",
+    description:
+      "Implementing Microsoft Dynamics 365 Finance provides several long-term advantages for businesses of all sizes.",
+    buttonLabel: "Schedule a Consultation",
+    items: [
+      {
+        title: "Real-Time Financial Visibility",
+        description:
+          "Gain instant access to financial data and performance metrics across departments.",
+      },
+      {
+        title: "Improved Decision-Making",
+        description: "Make faster and smarter business decisions using AI-driven insights.",
+      },
+      {
+        title: "Strong Compliance & Security",
+        description:
+          "Ensure compliance with global financial regulations and data protection standards.",
+      },
+      {
+        title: "Cost Efficiency",
+        description: "Reduce operational costs by automating manual financial processes.",
+      },
+      {
+        title: "Scalable Financial System",
+        description:
+          "Easily expand operations across regions, currencies, and business units.",
+      },
+      {
+        title: "Enhanced Productivity",
+        description:
+          "Improve finance team efficiency with automated workflows and centralized data.",
+      },
+    ],
+  },
+  industries: {
+    tag: "INDUSTRIES WE SERVE",
+    title: "Tailored Solutions for Every Industry",
+    subtitle:
+      "Our Dynamics 365 Finance Service is designed for multiple industries. Each solution is customized based on industry-specific financial requirements.",
+    items: [
+      { icon: "Factory", title: "Manufacturing", description: "Financial Operations" },
+      { icon: "ShoppingCart", title: "Retail", description: "Financial Management" },
+      { icon: "HeartPulse", title: "Healthcare", description: "Financial Compliance" },
+      { icon: "Building", title: "Construction", description: "Project Financials" },
+      { icon: "Landmark", title: "Financial Services", description: "Regulatory Compliance" },
+      { icon: "Truck", title: "Logistics", description: "Financial Operations" },
+      { icon: "School", title: "Education", description: "Budget Management" },
+      { icon: "Briefcase", title: "Professional Services", description: "Financial Management" },
+      { icon: "Server", title: "IT & Software", description: "Financial Operations" },
+      { icon: "Building2", title: "Government", description: "Public Financials" },
+    ],
+    footerLink: "Explore All Industries",
+  },
+  implementationProcess: {
+    tag: "OUR CONSULTING PROCESS",
+    title: "Structured Approach for Successful Implementation",
+    subtitle:
+      "We follow a structured approach to ensure successful implementation of your Dynamics 365 Finance environment.",
+    steps: [
+      {
+        step: 1,
+        icon: "Search",
+        title: "Discovery Phase",
+        description: "Understand financial processes and business requirements.",
+      },
+      {
+        step: 2,
+        icon: "ClipboardList",
+        title: "Solution Design",
+        description: "Create a customized architecture for Dynamics 365 Finance.",
+      },
+      {
+        step: 3,
+        icon: "Settings",
+        title: "Implementation",
+        description: "Configure system modules and financial workflows.",
+      },
+      {
+        step: 4,
+        icon: "Database",
+        title: "Data Migration",
+        description: "Securely migrate financial data from legacy systems.",
+      },
+      {
+        step: 5,
+        icon: "Plug",
+        title: "Integration",
+        description: "Connect finance system with Microsoft and third-party tools.",
+      },
+      {
+        step: 6,
+        icon: "CheckCircle",
+        title: "Testing & Validation",
+        description: "Ensure accuracy and performance before go-live.",
+      },
+      {
+        step: 7,
+        icon: "LifeBuoy",
+        title: "Support & Optimization",
+        description: "Provide ongoing improvements and technical support.",
+      },
+    ],
+  },
+  whyChooseUs: {
+    tag: "WHY CHOOSE OUR DYNAMICS 365 FINANCE SERVICE?",
+    title: "Your Trusted Partner for Financial Excellence",
+    subtitle:
+      "Organizations trust us because we deliver reliable, scalable, and business-focused financial solutions. Our goal is to help businesses achieve financial excellence through modern ERP transformation.",
+    items: [
+      {
+        icon: "Award",
+        title: "Certified Microsoft Experts",
+        description:
+          "Our team consists of certified Microsoft Dynamics 365 experts with deep financial expertise.",
+      },
+      {
+        icon: "Target",
+        title: "End-to-End Finance Transformation",
+        description: "We provide complete finance transformation from strategy to implementation.",
+      },
+      {
+        icon: "Shield",
+        title: "Secure Migration & Integration",
+        description: "We ensure secure data migration and seamless integration with your systems.",
+      },
+      {
+        icon: "LifeBuoy",
+        title: "Long-Term Support Partnership",
+        description: "We provide ongoing support and optimization for long-term success.",
+      },
+    ],
+  },
+  caseStudies: {
+    tag: "SUCCESS STORIES",
+    title: "Real Results from Real Businesses",
+    subtitle:
+      "See how JJC Systems has helped organizations transform their financial operations with Dynamics 365 Finance solutions.",
+    items: [
+      {
+        tag: "Manufacturing",
+        title: "Reduced Financial Close Time by 60% with Dynamics 365 Finance",
+        description:
+          "A global manufacturing company reduced their month-end financial close time from 15 days to 6 days using automated financial workflows and real-time reporting.",
+        stat: "60%",
+        statLabel: "Faster Financial Close",
+      },
+      {
+        tag: "Financial Services",
+        title: "Achieved 99.9% Financial Data Accuracy with Automated Reconciliation",
+        description:
+          "A financial services firm achieved near-perfect data accuracy by automating reconciliation processes and eliminating manual data entry errors.",
+        stat: "99.9%",
+        statLabel: "Data Accuracy Achieved",
+      },
+      {
+        tag: "Retail",
+        title: "Increased Financial Visibility by 70% with Real-Time Dashboards",
+        description:
+          "A retail chain gained 70% better financial visibility using Power BI dashboards integrated with Dynamics 365 Finance for real-time performance monitoring.",
+        stat: "70%",
+        statLabel: "Financial Visibility Increase",
+      },
+    ],
+  },
+  faqs: {
+    tag: "FREQUENTLY ASKED QUESTIONS",
+    title: "Got Questions? We've Got Answers.",
+    items: [
+      {
+        question: "What is Dynamics 365 Finance Service?",
+        answer:
+          "It is a consulting service that helps businesses implement, configure, migrate, integrate, and support Microsoft Dynamics 365 Finance for financial management.",
+      },
+      {
+        question: "What does Microsoft Dynamics 365 Finance do?",
+        answer:
+          "It helps organizations manage accounting, budgeting, forecasting, compliance, and global financial operations in a unified cloud platform.",
+      },
+      {
+        question: "Can Dynamics 365 Finance integrate with other Microsoft tools?",
+        answer:
+          "Yes, it integrates with Power BI, Excel, Teams, Azure, and other Microsoft applications for seamless operations.",
+      },
+      {
+        question: "Do you provide migration services?",
+        answer:
+          "Yes, we provide secure migration from legacy ERP systems like SAP, Oracle, and Dynamics AX.",
+      },
+      {
+        question: "Is Dynamics 365 Finance suitable for large enterprises?",
+        answer: "Yes, it is designed for medium and large enterprises with complex financial operations.",
+      },
+      {
+        question: "Do you offer ongoing support?",
+        answer:
+          "Yes, we provide full managed support including monitoring, optimization, and troubleshooting.",
+      },
+      {
+        question: "Can financial reports be customized?",
+        answer:
+          "Yes, we build custom dashboards and reports using Power BI and Dynamics 365 tools.",
+      },
+      {
+        question: "How long does implementation take?",
+        answer:
+          "It depends on business size and complexity, typically ranging from a few weeks to several months.",
+      },
+      {
+        question: "Is Dynamics 365 Finance cloud-based?",
+        answer: "Yes, it is a fully cloud-based ERP financial management solution.",
+      },
+      {
+        question: "Why choose your consulting services?",
+        answer:
+          "Because we provide expert-led implementation, integration, migration, and long-term support tailored to your business needs.",
+      },
+    ],
+  },
+  cta: {
+    title: "Ready to Transform Your Financial Operations with Dynamics 365 Finance?",
+    description:
+      "Let's empower your organization with modern financial management to gain real-time visibility, automate processes, and drive business growth.",
+    primaryLabel: "Schedule a Consultation",
+    secondaryLabel: "Request an Assessment",
+  },
+  theme: {
+    accent: "#00A3AD",
+    accentDark: "#00858A",
+    accentLight: "#33BCC6",
+    accentSoft: "rgba(0,163,173,0.08)",
+    heroStart: "#0A1A1A",
+    heroEnd: "#005A5A",
+    accentRgb: "0,163,173",
+  },
 };
 
-seedDB().catch((err) => {
-  console.error("Seed error:", err);
-  process.exit(1);
-});
+const seed = async () => {
+  try {
+    await mongoose.connect(process.env.MONGO_URI);
+
+    const category = await Category.findOne({ slug: "platforms" });
+
+    const sub = category.subcategories.find(
+      (x) => x.slug === "dynamics-365-finance-service"
+    );
+
+    if (!sub) {
+      throw new Error("subcategory not found");
+    }
+
+    await Platform.deleteOne({ slug: "dynamics-365-finance-service" });
+
+    await Platform.create({
+      ...data,
+      slug: "dynamics-365-finance-service",
+      urlPath: "/platforms/dynamics-365-finance-service",
+      subCategory: sub._id,
+      isPublished: true,
+      order: 6,
+    });
+
+    console.log("Dynamics 365 Finance Added");
+    process.exit();
+  } catch (err) {
+    console.log(err);
+    process.exit(1);
+  }
+};
+
+seed();

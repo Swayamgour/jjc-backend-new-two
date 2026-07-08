@@ -153,6 +153,15 @@ const solutionSchema = new mongoose.Schema(
 	{ _id: false },
 );
 
+const benefitItemSchema = new mongoose.Schema(
+	{
+		icon: String,
+		title: String,
+		description: String,
+	},
+	{ _id: false },
+);
+
 const caseStudyItemSchema = new mongoose.Schema(
 	{
 		tag: String,
@@ -290,7 +299,7 @@ const industrySchema = new mongoose.Schema(
 
 			miniIcons: [String],
 
-			list: [String],
+			items: [benefitItemSchema],
 
 			buttonLabel: String,
 		},
