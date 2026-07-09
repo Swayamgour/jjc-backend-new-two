@@ -90,34 +90,10 @@ exports.getIndustry = async (req, res) => {
       });
     }
 
-    const industryObj = industry.toObject();
-
-    const category = await Category.findOne(
-      {
-        "subcategories._id": industry.subCategory,
-      },
-      {
-        subcategories: 1,
-      }
-    );
-
-    if (category) {
-      const subCategory = category.subcategories.id(
-        industry.subCategory
-      );
-
-      industryObj.subCategory = industry.subCategory; // ObjectId
-      industryObj.subCategoryName = subCategory?.name || "";
-    } else {
-      industryObj.subCategory = industry.subCategory;
-      industryObj.subCategoryName = "";
-    }
-
     res.status(200).json({
       success: true,
-      data: industryObj,
+      data: industry,
     });
-
   } catch (err) {
     res.status(500).json({
       success: false,
@@ -193,11 +169,11 @@ exports.createIndustry = async (req, res) => {
       success: true,
       data: industry,
     });
-  } catch (err) {
-    res.status(400).json({
+   } catch (err) {
+      res.status(400).json({
       success: false,
-      message: err.message,
-    });
+        message: err.message,
+      });
   }
 };
 
@@ -275,7 +251,7 @@ exports.updateIndustry = async (req, res) => {
         strict: true,
       });
     }
-
+    
     body.urlPath = `/industries/${body.slug}`;
 
     // Duplicate slug check
@@ -291,55 +267,55 @@ exports.updateIndustry = async (req, res) => {
       });
     }
 
-    body.hero = {
-      ...(existingIndustry.hero?.toObject?.() || {}),
-      ...(body.hero || {}),
-    };
+   body.hero = {
+  ...(existingIndustry.hero?.toObject?.() || {}),
+  ...(body.hero || {}),
+};
 
     body.theme = {
-      ...(existingIndustry.theme?.toObject?.() || {}),
-      ...(body.theme || {}),
-    };
+  ...(existingIndustry.theme?.toObject?.() || {}),
+  ...(body.theme || {}),
+};
+    
+body.overview = {
+  ...(existingIndustry.overview?.toObject?.() || {}),
+  ...(body.overview || {}),
+};
 
-    body.overview = {
-      ...(existingIndustry.overview?.toObject?.() || {}),
-      ...(body.overview || {}),
-    };
+body.solutions = {
+  ...(existingIndustry.solutions?.toObject?.() || {}),
+  ...(body.solutions || {}),
+};
 
-    body.solutions = {
-      ...(existingIndustry.solutions?.toObject?.() || {}),
-      ...(body.solutions || {}),
-    };
+body.benefits = {
+  ...(existingIndustry.benefits?.toObject?.() || {}),
+  ...(body.benefits || {}),
+};
 
-    body.benefits = {
-      ...(existingIndustry.benefits?.toObject?.() || {}),
-      ...(body.benefits || {}),
-    };
+body.implementationProcess = {
+  ...(existingIndustry.implementationProcess?.toObject?.() || {}),
+  ...(body.implementationProcess || {}),
+};
 
-    body.implementationProcess = {
-      ...(existingIndustry.implementationProcess?.toObject?.() || {}),
-      ...(body.implementationProcess || {}),
-    };
+body.technologies = {
+  ...(existingIndustry.technologies?.toObject?.() || {}),
+  ...(body.technologies || {}),
+};
 
-    body.technologies = {
-      ...(existingIndustry.technologies?.toObject?.() || {}),
-      ...(body.technologies || {}),
-    };
+body.caseStudies = {
+  ...(existingIndustry.caseStudies?.toObject?.() || {}),
+  ...(body.caseStudies || {}),
+};
 
-    body.caseStudies = {
-      ...(existingIndustry.caseStudies?.toObject?.() || {}),
-      ...(body.caseStudies || {}),
-    };
+body.faqs = {
+  ...(existingIndustry.faqs?.toObject?.() || {}),
+  ...(body.faqs || {}),
+};
 
-    body.faqs = {
-      ...(existingIndustry.faqs?.toObject?.() || {}),
-      ...(body.faqs || {}),
-    };
-
-    body.cta = {
-      ...(existingIndustry.cta?.toObject?.() || {}),
-      ...(body.cta || {}),
-    };
+body.cta = {
+  ...(existingIndustry.cta?.toObject?.() || {}),
+  ...(body.cta || {}),
+};
 
     const heroFile = req.files?.heroImage?.[0];
     const overviewFile = req.files?.overviewImage?.[0];
@@ -456,7 +432,7 @@ exports.deleteIndustry = async (req, res) => {
         message: "Industry not found",
       });
     }
-
+    
     // Delete Hero Image
     const heroPublicId =
       industry.hero?.heroImage?.publicId;

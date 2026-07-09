@@ -1,30 +1,75 @@
 const express = require("express");
 const router = express.Router();
 
+
 const ctrl = require("../controllers/serviceController");
-const { protect, authorize } = require("../middleware/auth");
-const { uploadImage } = require("../config/cloudinary");
 
-router.get("/menu", ctrl.getMenuServices);
-router.get("/", ctrl.getAllServices);
+const { protect, authorize } =
+    require("../middleware/auth");
 
-router.get("/:slug", ctrl.getService);
+const { uploadImage } =
+    require("../config/cloudinary");
+
+
+
+router.get(
+    "/menu",
+    ctrl.getMenuServices
+);
+
+
+
+router.get(
+    "/",
+    ctrl.getAllServices
+);
+
+
+
+router.get(
+    "/:slug",
+    ctrl.getService
+);
+
+
 
 router.post(
     "/",
     protect,
     authorize("admin", "editor"),
-    uploadImage.single("image"),
+    uploadImage.fields([
+        {
+            name: "heroImage",
+            maxCount: 1
+        },
+        {
+            name: "overviewImage",
+            maxCount: 1
+        }
+    ]),
     ctrl.createService
 );
+
+
 
 router.put(
     "/:slug",
     protect,
     authorize("admin", "editor"),
-    uploadImage.single("image"),
+    uploadImage.fields([
+        {
+            name: "heroImage",
+            maxCount: 1
+        },
+        {
+            name: "overviewImage",
+            maxCount: 1
+        }
+    ]),
     ctrl.updateService
 );
+
+
 
 router.patch(
     "/:id/publish",
@@ -33,11 +78,15 @@ router.patch(
     ctrl.togglePublish
 );
 
+
+
 router.delete(
     "/:slug",
     protect,
     authorize("admin"),
     ctrl.deleteService
 );
+
+
 
 module.exports = router;

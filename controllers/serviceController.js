@@ -1,430 +1,1100 @@
-
-
-
-
 const Service = require("../models/Service");
+const Category = require("../models/Category");
+
 const { cloudinary } = require("../config/cloudinary");
 const slugify = require("slugify");
 
-// const populate = [
-//   { path: "relatedPlatforms", select: "title slug category" },
-//   {
-//     path: "caseStudies",
-//     select: "title slug clientName industry results featuredImage",
-//   },
-// ];
 
-// =======================
-// JSON PARSER HELPER
-// =======================
+/* ==============================
+ JSON PARSER
+================================ */
+
 const parseJsonFields = (body, fields) => {
+
   fields.forEach((field) => {
-    if (body[field] && typeof body[field] === "string") {
+
+    if (
+      body[field] &&
+      typeof body[field] === "string"
+    ) {
+
       try {
-        body[field] = JSON.parse(body[field]);
-      } catch (err) {
-        throw new Error(`Invalid JSON in ${field}`);
+
+        body[field] = JSON.parse(
+          body[field]
+        );
+
+      } catch (error) {
+
+        throw new Error(
+          `Invalid JSON ${field}`
+        );
+
       }
+
     }
+
   });
+
 };
 
-// GET ALL
-// exports.getAllServices = async (req, res) => {
-//   try {
-//     // const query = req.user ? {} : { isPublished: true };
 
-//     const services = await Service.find()
-//       .populate("relatedPlatforms", "title slug category")
-//       .sort({ order: 1 });
 
-//     res.status(200).json({
-//       success: true,
-//       count: services.length,
-//       data: services,
-//     });
-//   } catch (error) {
-//     res.status(500).json({
-//       success: false,
-//       message: error.message,
-//     });
-//   }
-// };
+
+
+/* ==============================
+ GET ALL SERVICES
+================================ */
+
 
 exports.getAllServices = async (req, res) => {
+
   try {
-    const services = await Service.find()
-      .populate("category", "name")
-      .sort({ order: 1 });
 
-    const data = services.map((service) => {
-      const obj = service.toObject();
 
-      obj.category = service.category?._id.toString() || "";
-      obj.subCategory = service.subCategory?.toString() || "";
+    const filter = {};
 
-      return obj;
-    });
+
+    if (req.query.subCategory) {
+
+      filter.subCategory = req.query.subCategory;
+
+    }
+
+
+
+    const services =
+      await Service.find(filter)
+        .sort({ order: 1 });
+
+
+
+    const data = await Promise.all(
+
+      services.map(async (service) => {
+
+
+        const obj = service.toObject();
+
+
+
+        const category =
+          await Category.findOne(
+            {
+              "subcategories._id":
+                service.subCategory
+            },
+            {
+              subcategories: 1
+            }
+          );
+
+
+
+        if (category) {
+
+
+          const subCategory =
+            category.subcategories.id(
+              service.subCategory
+            );
+
+
+          obj.subCategory =
+            service.subCategory;
+
+
+          obj.subCategoryName =
+            subCategory?.name || "";
+
+
+        } else {
+
+
+          obj.subCategory =
+            service.subCategory;
+
+
+          obj.subCategoryName = "";
+
+
+        }
+
+
+
+        return obj;
+
+
+
+      })
+
+    );
+
+
 
     res.status(200).json({
+
       success: true,
+
       count: data.length,
-      data,
+
+      data
+
     });
+
+
+
   } catch (error) {
+
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: error.message
     });
+
   }
+
+
 };
 
-// GET ONE BY SLUG
-// exports.getService = async (req, res) => {
-//   try {
-//     const service = await Service.findOne({
-//       slug: req.params.slug,
-//     }).populate(populate);
 
-//     if (!service) {
-//       return res.status(404).json({
-//         success: false,
-//         message: "Service not found",
-//       });
-//     }
 
-//     res.status(200).json({
-//       success: true,
-//       data: service,
-//     });
-//   } catch (error) {
-//     res.status(500).json({
-//       success: false,
-//       message: error.message,
-//     });
-//   }
-// };
+
+
+
+
+
+/* ==============================
+ GET SINGLE SERVICE
+================================ */
+
 
 exports.getService = async (req, res) => {
+
+
   try {
-    const service = await Service.findOne({
-      slug: req.params.slug,
-    }).populate("category", "name subcategories");
+
+
+    const service =
+      await Service.findOne({
+        slug: req.params.slug
+      });
+
+
 
     if (!service) {
+
       return res.status(404).json({
+
         success: false,
-        message: "Service not found",
+
+        message: "Service not found"
+
       });
+
     }
 
-    const serviceObj = service.toObject();
 
-    // Convert populated category object back to its id
-    serviceObj.category = service.category?._id.toString() || "";
 
-    // Ensure subCategory is also a string
-    serviceObj.subCategory = service.subCategory?.toString() || "";
+    const obj =
+      service.toObject();
+
+
+
+    const category =
+      await Category.findOne(
+        {
+          "subcategories._id":
+            service.subCategory
+        },
+        {
+          subcategories: 1
+        }
+      );
+
+
+
+    if (category) {
+
+
+      const subCategory =
+        category.subcategories.id(
+          service.subCategory
+        );
+
+
+      obj.subCategory =
+        service.subCategory;
+
+
+      obj.subCategoryName =
+        subCategory?.name || "";
+
+
+    }
+
+
 
     res.status(200).json({
+
       success: true,
-      data: serviceObj,
+
+      data: obj
+
     });
+
+
+
   } catch (error) {
+
+
     res.status(500).json({
+
       success: false,
-      message: error.message,
+
+      message: error.message
+
     });
+
+
   }
+
+
+
 };
 
-// CREATE
-// exports.createService = async (req, res) => {
-//   try {
-//     const service = await Service.create(req.body);
 
-//     res.status(201).json({
-//       success: true,
-//       data: service,
-//     });
-//   } catch (error) {
-//     res.status(400).json({
-//       success: false,
-//       message: error.message,
-//     });
-//   }
-// };
+
+
+
+
+
+
+
+/* ==============================
+ CREATE SERVICE
+================================ */
+
+
 
 exports.createService = async (req, res) => {
+
+
   try {
+
+
     const body = { ...req.body };
 
-    const jsonFields = [
-      "hero",
-      "challenges",
-      "serviceScope",
-      "relatedPlatforms",
-      "deliveryProcess",
-      "industryExamples",
-      "costFactors",
-      "benefits",
-      "faqs",
-      "caseStudies",
-      "seo",
-    ];
 
-    parseJsonFields(body, jsonFields);
-
-    // Cloudinary image (multer-storage-cloudinary)
-    if (req.file) {
-      body.hero = {
-        ...(body.hero || {}),
-        image: {
-          url: req.file.path,
-          publicId: req.file.filename,
-        },
-      };
-    }
-
-    const service = await Service.create(body);
-
-    res.status(201).json({
-      success: true,
-      data: service,
-    });
-  } catch (error) {
-    res.status(400).json({
-      success: false,
-      message: error.message,
-    });
-  }
-};
-
-// UPDATE BY SLUG
-// exports.updateService = async (req, res) => {
-//   try {
-//     const service = await Service.findOneAndUpdate(
-//       { slug: req.params.slug },
-//       req.body,
-//       {
-//         new: true,
-//         runValidators: true,
-//       }
-//     );
-
-//     if (!service) {
-//       return res.status(404).json({
-//         success: false,
-//         message: "Service not found",
-//       });
-//     }
-
-//     res.status(200).json({
-//       success: true,
-//       data: service,
-//     });
-//   } catch (error) {
-//     res.status(400).json({
-//       success: false,
-//       message: error.message,
-//     });
-//   }
-// };
-
-exports.updateService = async (req, res) => {
-  try {
-    const body = { ...req.body };
 
     const jsonFields = [
+
+      "breadcrumb",
+
       "hero",
+
+      "overview",
+
       "challenges",
+
       "serviceScope",
+
       "relatedPlatforms",
+
       "deliveryProcess",
+
       "industryExamples",
+
       "costFactors",
+
       "benefits",
+
       "faqs",
+
       "caseStudies",
-      "seo",
+
+      "cta",
+
+      "theme",
+
+      "seo"
+
     ];
 
-    parseJsonFields(body, jsonFields);
 
-    const existingService = await Service.findOne({
-      slug: req.params.slug,
-    });
 
-    if (!existingService) {
-      return res.status(404).json({
-        success: false,
-        message: "Service not found",
-      });
-    }
+    parseJsonFields(
+      body,
+      jsonFields
+    );
 
-    // slug update if title changes
-    // if (body.title) {
-    //   body.slug = slugify(body.title, {
-    //     lower: true,
-    //     strict: true,
-    //   });
-    // }
-    
-    // Slug: use admin-entered slug if provided,
-    // otherwise generate it from the title.
-    if (body.slug?.trim()) {
-      body.slug = slugify(body.slug, {
-        lower: true,
-        strict: true,
-      });
-    } else if (body.title) {
-      body.slug = slugify(body.title, {
-        lower: true,
-        strict: true,
-      });
-    }
 
-    // Check if another service already uses this slug
-    const slugExists = await Service.findOne({
-      slug: body.slug,
-      _id: { $ne: existingService._id },
-    });
 
-    if (slugExists) {
-      return res.status(400).json({
-        success: false,
-        message: "Slug already exists. Please choose another.",
-      });
-    }
+    // default objects
 
-    // merge hero safely
-    body.hero = {
-      ...(existingService.hero?.toObject?.() || {}),
-      ...(body.hero || {}),
-    };
+    body.hero =
+      body.hero || {};
 
-    // Cloudinary image update
-    if (req.file) {
-      const oldPublicId = existingService.hero?.image?.publicId;
+
+    body.overview =
+      body.overview || {};
+
+
+
+
+
+    const heroFile =
+      req.files?.heroImage?.[0];
+
+
+    const overviewFile =
+      req.files?.overviewImage?.[0];
+
+
+
+
+
+    // hero image
+
+
+    if (heroFile) {
+
 
       body.hero.image = {
-        url: req.file.path,
-        publicId: req.file.filename,
+
+        url: heroFile.path,
+
+        publicId: heroFile.filename
+
       };
 
-      // delete old image
-      if (oldPublicId && oldPublicId !== req.file.filename) {
-        try {
-          await cloudinary.uploader.destroy(oldPublicId);
-        } catch (err) {
-          console.error("Cloudinary delete error:", err);
+
+    }
+
+
+
+
+    // overview image
+
+
+    if (overviewFile) {
+
+
+      body.overview.image = {
+
+        url: overviewFile.path,
+
+        publicId: overviewFile.filename
+
+      };
+
+
+    }
+
+
+
+
+
+    body.urlPath =
+      `/services/${slugify(
+        body.title,
+        {
+          lower: true,
+          strict: true
         }
-      }
-    }
+      )}`;
 
-    const updatedService = await Service.findOneAndUpdate(
-  { slug: req.params.slug },
-  body,
-  {
-    new: true,
-    runValidators: true,
-  }
-).populate("category", "name slug subcategories");
 
-    res.status(200).json({
+
+
+
+    const service =
+      await Service.create(body);
+
+
+
+
+
+    res.status(201).json({
+
       success: true,
-      message: "Service updated successfully",
-      data: updatedService,
+
+      data: service
+
     });
+
+
+
+
   } catch (error) {
-    res.status(500).json({
+
+
+
+    res.status(400).json({
+
       success: false,
-      message: error.message || "Internal server error",
+
+      message: error.message
+
     });
+
+
   }
+
+
+
 };
 
-// DELETE BY SLUG
+
+
+
+
+
+
+
+
+
+
+/* ==============================
+ UPDATE SERVICE
+================================ */
+
+
+exports.updateService = async (req, res) => {
+
+
+  try {
+
+
+    const body =
+      { ...req.body };
+
+
+
+    const jsonFields = [
+
+      "breadcrumb",
+
+      "hero",
+
+      "overview",
+
+      "challenges",
+
+      "serviceScope",
+
+      "relatedPlatforms",
+
+      "deliveryProcess",
+
+      "industryExamples",
+
+      "costFactors",
+
+      "benefits",
+
+      "faqs",
+
+      "caseStudies",
+
+      "cta",
+
+      "theme",
+
+      "seo"
+
+    ];
+
+
+    parseJsonFields(
+      body,
+      jsonFields
+    );
+
+
+
+
+
+    const existingService =
+      await Service.findOne({
+
+        slug: req.params.slug
+
+      });
+
+
+
+
+    if (!existingService) {
+
+
+      return res.status(404).json({
+
+        success: false,
+
+        message: "Service not found"
+
+      });
+
+
+    }
+
+
+
+
+    /* slug update */
+
+    if (body.slug?.trim()) {
+
+
+      body.slug =
+        slugify(body.slug, {
+          lower: true,
+          strict: true
+        });
+
+
+    } else if (body.title) {
+
+
+      body.slug =
+        slugify(body.title, {
+          lower: true,
+          strict: true
+        });
+
+
+    }
+
+
+
+
+    /* duplicate slug */
+
+
+    if (body.slug) {
+
+
+      const exists =
+        await Service.findOne({
+
+          slug: body.slug,
+
+          _id: {
+            $ne: existingService._id
+          }
+
+        });
+
+
+
+      if (exists) {
+
+        return res.status(400).json({
+
+          success: false,
+
+          message:
+            "Slug already exists"
+
+        });
+
+      }
+
+
+    }
+
+
+
+
+
+    /* merge objects */
+
+
+    body.hero = {
+
+      ...(existingService.hero?.toObject?.() || {}),
+
+      ...(body.hero || {})
+
+    };
+
+
+
+    body.overview = {
+
+      ...(existingService.overview?.toObject?.() || {}),
+
+      ...(body.overview || {})
+
+    };
+
+
+
+
+
+    const heroFile =
+      req.files?.heroImage?.[0];
+
+
+    const overviewFile =
+      req.files?.overviewImage?.[0];
+
+
+
+
+
+    /* hero image update */
+
+
+    if (heroFile) {
+
+
+      const old =
+        existingService.hero
+          ?.image
+          ?.publicId;
+
+
+
+      body.hero.image = {
+
+        url: heroFile.path,
+
+        publicId: heroFile.filename
+
+      };
+
+
+
+      if (old && old !== heroFile.filename) {
+
+
+        await cloudinary
+          .uploader
+          .destroy(old);
+
+
+      }
+
+
+    }
+
+
+
+
+
+    /* overview image update */
+
+
+    if (overviewFile) {
+
+
+
+      const old =
+        existingService
+          .overview
+          ?.image
+          ?.publicId;
+
+
+
+
+      body.overview.image = {
+
+        url: overviewFile.path,
+
+        publicId: overviewFile.filename
+
+      };
+
+
+
+
+      if (
+        old &&
+        old !== overviewFile.filename
+      ) {
+
+        await cloudinary
+          .uploader
+          .destroy(old);
+
+      }
+
+
+
+    }
+
+
+
+
+
+    const updated =
+      await Service.findOneAndUpdate(
+
+        {
+          slug: req.params.slug
+        },
+
+        body,
+
+        {
+          new: true,
+          runValidators: true
+        }
+
+      );
+
+
+
+
+
+    res.status(200).json({
+
+      success: true,
+
+      message:
+        "Service updated successfully",
+
+      data: updated
+
+    });
+
+
+
+
+
+
+  } catch (error) {
+
+
+
+    res.status(500).json({
+
+      success: false,
+
+      message: error.message
+
+    });
+
+
+  }
+
+
+};
+
+
+
+
+
+
+
+
+
+/* ==============================
+ DELETE SERVICE
+================================ */
+
+
+
 exports.deleteService = async (req, res) => {
+
+
   try {
-    const service = await Service.findOneAndDelete({
-      slug: req.params.slug,
-    });
+
+
+    const service =
+      await Service.findOne({
+        slug: req.params.slug
+      });
+
+
 
     if (!service) {
+
       return res.status(404).json({
+
         success: false,
-        message: "Service not found",
+
+        message: "Service not found"
+
       });
-    }
-    
-    // delete image from cloudinary
-    const publicId = service.hero?.image?.publicId;
-    
-    if (publicId) {
-      try {
-        await cloudinary.uploader.destroy(publicId);
-      } catch (err) {
-        console.error("Cloudinary delete error:", err);
-      }
+
     }
 
-    res.status(200).json({
+
+
+
+
+    const hero =
+      service.hero?.image?.publicId;
+
+
+    const overview =
+      service.overview?.image?.publicId;
+
+
+
+
+    if (hero) {
+
+      await cloudinary
+        .uploader
+        .destroy(hero);
+
+    }
+
+
+    if (overview) {
+
+      await cloudinary
+        .uploader
+        .destroy(overview);
+
+    }
+
+
+
+
+
+    await service.deleteOne();
+
+
+
+
+    res.json({
+
       success: true,
-      message: "Service deleted successfully",
+
+      message:
+        "Service deleted successfully"
+
     });
+
+
+
+
   } catch (error) {
+
+
     res.status(500).json({
+
       success: false,
-      message: error.message,
+
+      message: error.message
+
     });
+
+
   }
+
+
+
 };
 
-// TOGGLE PUBLISH BY ID
+
+
+
+
+
+
+
+/* ==============================
+ PUBLISH
+================================ */
+
+
+
 exports.togglePublish = async (req, res) => {
+
+
   try {
-    const service = await Service.findById(req.params.id);
+
+
+    const service =
+      await Service.findById(
+        req.params.id
+      );
+
+
 
     if (!service) {
+
       return res.status(404).json({
+
         success: false,
-        message: "Service not found",
+
+        message: "Service not found"
+
       });
+
     }
 
-    service.isPublished = !service.isPublished;
+
+    service.isPublished =
+      !service.isPublished;
+
+
     await service.save();
 
-    res.status(200).json({
+
+
+
+    res.json({
+
       success: true,
-      data: service,
+
+      data: service
+
     });
+
+
+
   } catch (error) {
+
+
     res.status(500).json({
+
       success: false,
-      message: error.message,
+
+      message: error.message
+
     });
+
+
   }
+
+
+
 };
 
-// MENU
-exports.getMenuServices = async (req, res) => {
-  try {
-    const services = await Service.find({
-      isPublished: true,
-    })
-      .select("title slug shortDescription")
-      .sort({ order: 1 });
 
-    res.status(200).json({
+
+
+
+
+
+
+
+
+/* ==============================
+ MENU GROUP BY SUBCATEGORY
+================================ */
+
+
+
+exports.getMenuServices = async (req, res) => {
+
+
+  try {
+
+
+    const services =
+      await Service.find({
+
+        isPublished: true
+
+      })
+        .select(
+          "title slug subCategory shortDescription order"
+        )
+        .sort({ order: 1 });
+
+
+
+
+    const grouped = {};
+
+
+
+
+    for (
+      const service of services
+    ) {
+
+
+
+      const category =
+        await Category.findOne(
+          {
+            "subcategories._id":
+              service.subCategory
+          },
+          {
+            subcategories: 1
+          }
+        );
+
+
+
+
+      if (!category) continue;
+
+
+
+
+      const sub =
+        category.subcategories.id(
+          service.subCategory
+        );
+
+
+
+      if (!sub) continue;
+
+
+
+
+      if (!grouped[sub.name]) {
+
+        grouped[sub.name] = [];
+
+      }
+
+
+
+      grouped[sub.name].push({
+
+        title: service.title,
+
+        slug: service.slug,
+
+        shortDescription:
+          service.shortDescription
+
+      });
+
+
+    }
+
+
+
+
+    res.json({
+
       success: true,
-      data: services,
+
+      data: grouped
+
     });
+
+
+
+
   } catch (error) {
+
+
     res.status(500).json({
+
       success: false,
-      message: error.message,
+
+      message: error.message
+
     });
+
+
   }
+
+
+
 };
