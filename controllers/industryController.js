@@ -2,6 +2,7 @@ const Industry = require("../models/Industry");
 const parseJsonFields = require("../utils/parseJsonFields");
 const { cloudinary } = require("../config/cloudinary");
 const slugify = require("slugify");
+const Category = require("../models/Category");
 
 // ================= GET ALL INDUSTRIES =================
 // exports.getAllIndustries = async (req, res) => {
@@ -30,13 +31,16 @@ const slugify = require("slugify");
 
 exports.getAllIndustries = async (req, res) => {
   try {
-    const industries = await Industry.find().sort({ order: 1 });
+    const industries = await Industry.find()
+      .populate("subCategory")
+      .sort({ order: 1 });
 
     res.status(200).json({
       success: true,
       count: industries.length,
       data: industries,
     });
+
   } catch (err) {
     res.status(500).json({
       success: false,
@@ -77,31 +81,98 @@ exports.getAllIndustries = async (req, res) => {
 //   }
 // };
 
+// const SubCategory = require("../models/SubCategory");
+
+// 
+
+
+// const Category = require("../models/Category");
+
+// const Category = require("../models/Category");
+
 exports.getIndustry = async (req, res) => {
   try {
-    const industry = await Industry.findOne({
-      slug: req.params.slug,
+    const { slug } = req.params;
+
+
+    // ==============================
+    // 1. Find Direct Industry Slug
+    // ==============================
+
+    let industry = await Industry.findOne({
+      slug,
     });
 
-    if (!industry) {
+
+    if (industry) {
+      return res.status(200).json({
+        success: true,
+        data: industry,
+      });
+    }
+
+
+
+    // ==============================
+    // 2. Find Subcategory slug
+    // inside Category
+    // ==============================
+
+    const category = await Category.findOne({
+      "subcategories.slug": slug,
+    });
+
+
+    if (!category) {
       return res.status(404).json({
         success: false,
         message: "Industry not found",
       });
     }
 
-    res.status(200).json({
+
+
+    const subCategory = category.subcategories.find(
+      (item) => item.slug === slug
+    );
+
+
+    // ==============================
+    // 3. Find Industry Using
+    // SubCategory ID
+    // ==============================
+
+    industry = await Industry.findOne({
+      subCategory: subCategory._id,
+    });
+
+
+
+    if (!industry) {
+      return res.status(404).json({
+        success: false,
+        message: "Industry data not found",
+      });
+    }
+
+
+
+    return res.status(200).json({
       success: true,
       data: industry,
     });
+
+
+
   } catch (err) {
+
     res.status(500).json({
       success: false,
       message: err.message,
     });
+
   }
 };
-
 // ================= CREATE INDUSTRY =================
 // exports.createIndustry = async (req, res) => {
 //   try {
@@ -169,11 +240,11 @@ exports.createIndustry = async (req, res) => {
       success: true,
       data: industry,
     });
-   } catch (err) {
-      res.status(400).json({
+  } catch (err) {
+    res.status(400).json({
       success: false,
-        message: err.message,
-      });
+      message: err.message,
+    });
   }
 };
 
@@ -251,7 +322,7 @@ exports.updateIndustry = async (req, res) => {
         strict: true,
       });
     }
-    
+
     body.urlPath = `/industries/${body.slug}`;
 
     // Duplicate slug check
@@ -267,55 +338,55 @@ exports.updateIndustry = async (req, res) => {
       });
     }
 
-   body.hero = {
-  ...(existingIndustry.hero?.toObject?.() || {}),
-  ...(body.hero || {}),
-};
+    body.hero = {
+      ...(existingIndustry.hero?.toObject?.() || {}),
+      ...(body.hero || {}),
+    };
 
     body.theme = {
-  ...(existingIndustry.theme?.toObject?.() || {}),
-  ...(body.theme || {}),
-};
-    
-body.overview = {
-  ...(existingIndustry.overview?.toObject?.() || {}),
-  ...(body.overview || {}),
-};
+      ...(existingIndustry.theme?.toObject?.() || {}),
+      ...(body.theme || {}),
+    };
 
-body.solutions = {
-  ...(existingIndustry.solutions?.toObject?.() || {}),
-  ...(body.solutions || {}),
-};
+    body.overview = {
+      ...(existingIndustry.overview?.toObject?.() || {}),
+      ...(body.overview || {}),
+    };
 
-body.benefits = {
-  ...(existingIndustry.benefits?.toObject?.() || {}),
-  ...(body.benefits || {}),
-};
+    body.solutions = {
+      ...(existingIndustry.solutions?.toObject?.() || {}),
+      ...(body.solutions || {}),
+    };
 
-body.implementationProcess = {
-  ...(existingIndustry.implementationProcess?.toObject?.() || {}),
-  ...(body.implementationProcess || {}),
-};
+    body.benefits = {
+      ...(existingIndustry.benefits?.toObject?.() || {}),
+      ...(body.benefits || {}),
+    };
 
-body.technologies = {
-  ...(existingIndustry.technologies?.toObject?.() || {}),
-  ...(body.technologies || {}),
-};
+    body.implementationProcess = {
+      ...(existingIndustry.implementationProcess?.toObject?.() || {}),
+      ...(body.implementationProcess || {}),
+    };
 
-body.caseStudies = {
-  ...(existingIndustry.caseStudies?.toObject?.() || {}),
-  ...(body.caseStudies || {}),
-};
+    body.technologies = {
+      ...(existingIndustry.technologies?.toObject?.() || {}),
+      ...(body.technologies || {}),
+    };
 
-body.faqs = {
-  ...(existingIndustry.faqs?.toObject?.() || {}),
-  ...(body.faqs || {}),
-};
+    body.caseStudies = {
+      ...(existingIndustry.caseStudies?.toObject?.() || {}),
+      ...(body.caseStudies || {}),
+    };
 
-body.cta = {
-  ...(existingIndustry.cta?.toObject?.() || {}),
-  ...(body.cta || {}),
-};
+    body.faqs = {
+      ...(existingIndustry.faqs?.toObject?.() || {}),
+      ...(body.faqs || {}),
+    };
+
+    body.cta = {
+      ...(existingIndustry.cta?.toObject?.() || {}),
+      ...(body.cta || {}),
+    };
 
     const heroFile = req.files?.heroImage?.[0];
     const overviewFile = req.files?.overviewImage?.[0];
@@ -432,7 +503,7 @@ exports.deleteIndustry = async (req, res) => {
         message: "Industry not found",
       });
     }
-    
+
     // Delete Hero Image
     const heroPublicId =
       industry.hero?.heroImage?.publicId;

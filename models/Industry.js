@@ -1,114 +1,4 @@
-// const mongoose = require("mongoose");
-// const slugify = require("slugify");
 
-// PDF blueprint: 9 industry pages
-// Manufacturing, Healthcare, Construction, Professional Services,
-// Nonprofit, Financial Services, Energy, Logistics, Education
-
-// const industrySchema = new mongoose.Schema(
-//   {
-//     title: {
-//       type: String,
-//       required: true,
-//       trim: true,
-//       unique: true,
-//     },
-
-//     slug: {
-//       type: String,
-//       unique: true,
-//       lowercase: true,
-//     },
-
-//     // e.g. /industries/manufacturing/
-//     urlPath: String,
-
-//     shortDescription: {
-//       type: String,
-//       maxlength: 300,
-//     },
-
-//     hero: {
-//       heading: String,
-//       subHeading: String,
-//       image: String,
-//       ctaText: { type: String, default: "Schedule a Consultation" },
-//     },
-
-//     overview: { type: String, required: true },
-
-//     // Industry-specific workflow challenges (blueprint: practical, not generic)
-//     workflowChallenges: [
-//       {
-//         title: String,
-//         description: String,
-//       },
-//     ],
-
-//     // Core workflow topics (from blueprint - e.g. for Manufacturing: production, inventory, procurement)
-//     workflowTopics: [String],
-
-//     // How Microsoft solutions help (specific to this industry)
-//     solutions: [
-//       {
-//         title: String,
-//         description: String,
-//         platforms: [String], // Microsoft product names
-//       },
-//     ],
-
-//     // Which Microsoft platforms are most relevant
-//     relatedPlatforms: [
-//       {
-//         type: mongoose.Schema.Types.ObjectId,
-//         ref: "Platform",
-//       },
-//     ],
-
-//     // Which services are relevant
-//     relatedServices: [
-//       {
-//         type: mongoose.Schema.Types.ObjectId,
-//         ref: "Service",
-//       },
-//     ],
-
-//     caseStudies: [
-//       {
-//         type: mongoose.Schema.Types.ObjectId,
-//         ref: "CaseStudy",
-//       },
-//     ],
-
-//     faqs: [
-//       {
-//         question: String,
-//         answer: String,
-//       },
-//     ],
-
-//     seo: {
-//       metaTitle: String,
-//       metaDescription: { type: String, maxlength: 160 },
-//       keywords: [String],
-//       ogImage: String,
-//       canonicalUrl: String,
-//     },
-
-//     isPublished: { type: Boolean, default: false },
-//     order: { type: Number, default: 0 },
-//   },
-//   { timestamps: true }
-// );
-
-// industrySchema.pre("save", function (next) {
-//   if (this.isModified("title") || this.isNew) {
-//     this.slug = slugify(this.title, { lower: true, strict: true });
-//   }
-//   next();
-// });
-
-// module.exports = mongoose.model("Industry", industrySchema);
 
 const mongoose = require("mongoose");
 const slugify = require("slugify");
@@ -176,17 +66,17 @@ const caseStudyItemSchema = new mongoose.Schema(
 
 const faqSchema = new mongoose.Schema(
 	{
-    question: {
-      type: String,
-      required: true,
-      trim: true,
-    },
-    answer: {
-      type: String,
-      required: true,
-      trim: true,
-    },
-  },
+		question: {
+			type: String,
+			required: true,
+			trim: true,
+		},
+		answer: {
+			type: String,
+			required: true,
+			trim: true,
+		},
+	},
 	{ _id: false },
 );
 
@@ -211,11 +101,17 @@ const industrySchema = new mongoose.Schema(
 			lowercase: true,
 		},
 
-    urlPath: String,
-    
-    badge: String,
+		urlPath: String,
+
+		badge: String,
 
 		breadcrumb: [String],
+
+		subCategory: {
+			type: mongoose.Schema.Types.ObjectId,
+			ref: "SubCategory",
+			required: true,
+		},
 
 		order: {
 			type: Number,
@@ -230,7 +126,7 @@ const industrySchema = new mongoose.Schema(
 		/* Hero */
 
 		hero: {
-			
+
 			description: String,
 
 			subDescription: String,
@@ -344,30 +240,7 @@ const industrySchema = new mongoose.Schema(
 			items: [caseStudyItemSchema],
 		},
 
-		// relatedCaseStudies: [
-		// 	{
-		// 		type: mongoose.Schema.Types.ObjectId,
-		// 		ref: "CaseStudy",
-		// 	},
-		// ],
 
-    // Which Microsoft platforms are most relevant
-		// relatedPlatforms: [
-		// 	{
-		// 		type: mongoose.Schema.Types.ObjectId,
-		// 		ref: "Platform",
-		// 	},
-		// ],
-
-    // Which services are relevant
-		// relatedServices: [
-		// 	{
-		// 		type: mongoose.Schema.Types.ObjectId,
-		// 		ref: "Service",
-		// 	},
-		// ],
-
-		/* FAQ */
 
 		faqs: {
 			tag: String,
@@ -388,27 +261,42 @@ const industrySchema = new mongoose.Schema(
 
 			secondaryLabel: String,
 		},
-		
+
 	},
 	{
 		timestamps: true,
 	},
 );
 
-industrySchema.pre("save", function () {
-  if (this.isModified("title") || !this.slug) {
-    this.slug = slugify(this.title, {
-      lower: true,
-      strict: true,
-    });
-  } else {
-    this.slug = slugify(this.slug, {
-      lower: true,
-      strict: true,
-    });
-  }
 
-  this.urlPath = `/industries/${this.slug}`;
+
+/* -------------------------------- */
+/* Indexes */
+/* -------------------------------- */
+
+industrySchema.index({ isPublished: 1 });
+industrySchema.index({ subCategory: 1 });
+
+
+/* -------------------------------- */
+/* Slug */
+/* -------------------------------- */
+
+
+industrySchema.pre("save", function () {
+	if (this.isModified("title") || !this.slug) {
+		this.slug = slugify(this.title, {
+			lower: true,
+			strict: true,
+		});
+	} else {
+		this.slug = slugify(this.slug, {
+			lower: true,
+			strict: true,
+		});
+	}
+
+	this.urlPath = `/industries/${this.slug}`;
 });
 
 module.exports = mongoose.model("Industry", industrySchema);

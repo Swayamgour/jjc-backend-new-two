@@ -55,7 +55,7 @@ const serviceSchema = new mongoose.Schema(
 
     urlPath: {
       type: String,
-      unique: true
+      // unique: true
     },
 
 
