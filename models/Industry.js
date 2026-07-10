@@ -1,5 +1,3 @@
-
-
 const mongoose = require("mongoose");
 const slugify = require("slugify");
 
@@ -12,7 +10,7 @@ const imageSchema = new mongoose.Schema(
 		url: String,
 		publicId: String,
 	},
-	{ _id: false },
+	{ _id: false }
 );
 
 const processStepSchema = new mongoose.Schema(
@@ -22,7 +20,7 @@ const processStepSchema = new mongoose.Schema(
 		title: String,
 		description: String,
 	},
-	{ _id: false },
+	{ _id: false }
 );
 
 const technologySchema = new mongoose.Schema(
@@ -31,7 +29,7 @@ const technologySchema = new mongoose.Schema(
 		label: String,
 		desc: String,
 	},
-	{ _id: false },
+	{ _id: false }
 );
 
 const solutionSchema = new mongoose.Schema(
@@ -40,7 +38,7 @@ const solutionSchema = new mongoose.Schema(
 		title: String,
 		description: String,
 	},
-	{ _id: false },
+	{ _id: false }
 );
 
 const benefitItemSchema = new mongoose.Schema(
@@ -49,7 +47,7 @@ const benefitItemSchema = new mongoose.Schema(
 		title: String,
 		description: String,
 	},
-	{ _id: false },
+	{ _id: false }
 );
 
 const caseStudyItemSchema = new mongoose.Schema(
@@ -61,7 +59,7 @@ const caseStudyItemSchema = new mongoose.Schema(
 		statLabel: String,
 		color: String,
 	},
-	{ _id: false },
+	{ _id: false }
 );
 
 const faqSchema = new mongoose.Schema(
@@ -77,8 +75,9 @@ const faqSchema = new mongoose.Schema(
 			trim: true,
 		},
 	},
-	{ _id: false },
+	{ _id: false }
 );
+
 
 /* -------------------------------- */
 /* Industry Schema */
@@ -86,7 +85,6 @@ const faqSchema = new mongoose.Schema(
 
 const industrySchema = new mongoose.Schema(
 	{
-		/* Basic */
 
 		title: {
 			type: String,
@@ -107,11 +105,13 @@ const industrySchema = new mongoose.Schema(
 
 		breadcrumb: [String],
 
+
+		// Category ke andar wali subcategories ki _id save hogi
 		subCategory: {
 			type: mongoose.Schema.Types.ObjectId,
-			ref: "SubCategory",
 			required: true,
 		},
+
 
 		order: {
 			type: Number,
@@ -122,6 +122,7 @@ const industrySchema = new mongoose.Schema(
 			type: Boolean,
 			default: true,
 		},
+
 
 		/* Hero */
 
@@ -134,23 +135,35 @@ const industrySchema = new mongoose.Schema(
 			heroBadges: [String],
 
 			heroImage: imageSchema,
+
 		},
+
 
 		/* Theme */
 
 		theme: {
+
 			accent: String,
+
 			accentDark: String,
+
 			accentLight: String,
+
 			accentSoft: String,
+
 			heroStart: String,
+
 			heroEnd: String,
+
 			accentRgb: String,
+
 		},
+
 
 		/* Overview */
 
 		overview: {
+
 			tag: String,
 
 			title: String,
@@ -162,11 +175,14 @@ const industrySchema = new mongoose.Schema(
 			paragraphs: [String],
 
 			checklist: [String],
+
 		},
 
-		/* Key Solutions */
+
+		/* Solutions */
 
 		solutions: {
+
 			tag: String,
 
 			title: String,
@@ -180,11 +196,14 @@ const industrySchema = new mongoose.Schema(
 			alignLeft: Boolean,
 
 			items: [solutionSchema],
+
 		},
+
 
 		/* Benefits */
 
 		benefits: {
+
 			tag: String,
 
 			title: String,
@@ -198,11 +217,14 @@ const industrySchema = new mongoose.Schema(
 			items: [benefitItemSchema],
 
 			buttonLabel: String,
+
 		},
+
 
 		/* Implementation */
 
 		implementationProcess: {
+
 			tag: String,
 
 			title: String,
@@ -210,11 +232,14 @@ const industrySchema = new mongoose.Schema(
 			subtitle: String,
 
 			steps: [processStepSchema],
+
 		},
+
 
 		/* Technologies */
 
 		technologies: {
+
 			tag: String,
 
 			title: String,
@@ -226,11 +251,14 @@ const industrySchema = new mongoose.Schema(
 			items: [technologySchema],
 
 			footerLink: String,
+
 		},
+
 
 		/* Case Studies */
 
 		caseStudies: {
+
 			tag: String,
 
 			title: String,
@@ -238,21 +266,27 @@ const industrySchema = new mongoose.Schema(
 			subtitle: String,
 
 			items: [caseStudyItemSchema],
+
 		},
 
 
+		/* FAQ */
 
 		faqs: {
+
 			tag: String,
 
 			title: String,
 
 			items: [faqSchema],
+
 		},
+
 
 		/* CTA */
 
 		cta: {
+
 			title: String,
 
 			description: String,
@@ -260,14 +294,14 @@ const industrySchema = new mongoose.Schema(
 			primaryLabel: String,
 
 			secondaryLabel: String,
+
 		},
 
 	},
 	{
 		timestamps: true,
-	},
+	}
 );
-
 
 
 /* -------------------------------- */
@@ -279,24 +313,31 @@ industrySchema.index({ subCategory: 1 });
 
 
 /* -------------------------------- */
-/* Slug */
+/* Generate Slug */
 /* -------------------------------- */
 
-
 industrySchema.pre("save", function () {
+
 	if (this.isModified("title") || !this.slug) {
+
 		this.slug = slugify(this.title, {
 			lower: true,
 			strict: true,
 		});
+
 	} else {
+
 		this.slug = slugify(this.slug, {
 			lower: true,
 			strict: true,
 		});
+
 	}
 
+
 	this.urlPath = `/industries/${this.slug}`;
+
 });
+
 
 module.exports = mongoose.model("Industry", industrySchema);
